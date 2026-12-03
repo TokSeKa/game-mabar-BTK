@@ -20,7 +20,7 @@ export type MabarRoute =
 export const GAME_ART: Record<string, string> = {
   suit: '✊✌️✋', poker: '🂡🃁', kapal: '🚢💥', robot: '🤖◆', kartu: '🃏🐉', tycoon: '🍢🧋',
   lelang: '🔨💎', blotto: '🚩⚔️', kasdesa: '🏦🤝', duapertiga: '🔢🎯', farol: '🎡🏠', wordle: '🟩🔤', labirin: '🧭🚪', satu: '🟥🃏', evolusi: '🧬⬢', monopoli: '🏙️🎲',
-  domino: '⚄⚁', ular: '🐍🍎', tembak: '🎯🔫', hitunguang: '💵🧮', tebakgambar: '🖼️❓', robottarung: '🦾⚙️',
+  domino: '⚄⚁', ular: '🐍🍎', tembak: '🎯🔫', hitunguang: '💵🧮', tebakgambar: '🖼️❓', robottarung: '🦾⚙️', susun: '🔢🔤', undercover: '🕵️🎩', tirai: '🎭🎁', dadu: '🎲🤥', kudeta: '👑🗡️', sandi: '🟥🟦', lauk: '🍗🍢', pagar: '🚧♟️', dewan: '🏛️🕵️', blok: '🟦🟨', saham: '📈🍤', rempah: '🏝️🌿', diplomasi: '🗺️⚔️',
 };
 
 interface Props {

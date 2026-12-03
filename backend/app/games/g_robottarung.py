@@ -63,9 +63,9 @@ KATALOG: dict[str, Any] = {
 
 # Angka-angka senjata (disetel lewat simulasi turnamen bot; lihat tes keseimbangan).
 SENJATA = {
-    "spinner_h": {"dmg": 36, "busur": 70, "jangkau": 0.28, "naik": 2.8, "biaya_naik": 4.0, "biaya_tahan": 1.0,
+    "spinner_h": {"dmg": 36, "busur": 70, "jangkau": 0.28, "naik": 2.4, "biaya_naik": 4.0, "biaya_tahan": 1.0,
                   "sisa": 0.45, "dorong": 3.6, "pantul": 1.8, "putar": 5.0, "jeda": 0.4},
-    "spinner_v": {"dmg": 22, "busur": 45, "jangkau": 0.22, "naik": 2.5, "biaya_naik": 3.5, "biaya_tahan": 0.9,
+    "spinner_v": {"dmg": 22, "busur": 45, "jangkau": 0.22, "naik": 2.25, "biaya_naik": 3.5, "biaya_tahan": 0.9,
                   "sisa": 0.35, "dorong": 2.4, "pantul": 1.0, "terbang": 0.55, "balik": 0.25, "jeda": 0.4},
     "flipper": {"dmg": 7, "busur": 38, "jangkau": 0.35, "jeda": 2.4, "biaya": 6.0, "terbang": 0.9, "laju": 2.9, "balik": 0.55},
     "palu": {"dmg": 16, "busur": 42, "jangkau": 0.5, "jeda": 2.2, "biaya": 4.0, "tembus": 0.5, "kali_terbalik": 2.0},
@@ -210,8 +210,8 @@ class RobotTarung(Game):
         Setting("waktu_garasi", "Waktu merakit di garasi (detik)", "int", 120, 20, 600,
                 ket="Yang belum siap saat waktu habis memakai rakitan bawaan."),
         Setting("arena", "Ukuran arena", "pilihan", "otomatis",
-                pilihan=[["otomatis", "Otomatis (14 m untuk 2 robot, 17 m untuk 3–4)"], ["kecil", "Kecil 12 m"],
-                         ["sedang", "Sedang 15 m"], ["besar", "Besar 18 m"]], grup="aturan"),
+                pilihan=[["otomatis", "Otomatis (10 m untuk 2 robot, 12,5 m untuk 3–4)"], ["kecil", "Kecil 9 m"],
+                         ["sedang", "Sedang 11 m"], ["besar", "Besar 13 m"]], grup="aturan"),
         Setting("lubang", "Lubang di pojok arena", "bool", True, grup="kejutan",
                 ket=f"Terbuka setelah {int(LUBANG_BUKA)} detik. Robot yang masuk lubang langsung kalah (KO)."),
         Setting("gergaji_lantai", "Gergaji lantai", "bool", True, grup="kejutan"),
@@ -377,8 +377,8 @@ seperti sebelumnya). `None` = kendali tidak berubah. `maju`/`belok` antara -1 da
     def _arena(self, cfg, n):
         a = cfg["arena"]
         if a == "otomatis":
-            return 14.0 if n <= 2 else 17.0
-        return {"kecil": 12.0, "sedang": 15.0, "besar": 18.0}[a]
+            return 10.0 if n <= 2 else 12.5
+        return {"kecil": 9.0, "sedang": 11.0, "besar": 13.0}[a]
 
     def _kali(self, s):
         return 0.55 * {"ringan": 0.7, "normal": 1.0, "brutal": 1.5}[s["cfg"]["kerusakan"]]

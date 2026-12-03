@@ -21,3 +21,14 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+----------------------------------------------------------------------------------------------------
+kata_susun.txt (Susun mode Kata)
+
+Daftar entri satu kata (huruf a-z, 2-15 huruf) dari Kamus Besar Bahasa Indonesia (KBBI), Badan Pengembangan dan
+Pembinaan Bahasa, diambil dari github.com/damzaky/kumpulan-kata-bahasa-indonesia-KBBI (list_1.0.0.txt), lalu dibersihkan
+dari singkatan (entri tanpa huruf vokal, gugus konsonan yang tidak ada dalam bahasa Indonesia seperti rsud/dpr, daftar
+hitam singkatan seperti sma/tni/polri) dan kata 2 huruf dibatasi ke daftar putih (mis. di, ke, ia, ya, oh, nama huruf,
+not do-re-mi). Isi KBBI
+dilindungi hak cipta; dipakai di sini hanya untuk permainan internal/non-komersial. Untuk layanan komersial, ganti
+dengan daftar kata berlisensi bebas (misalnya daftar kata dasar Sastrawi di atas).

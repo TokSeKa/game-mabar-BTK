@@ -419,10 +419,13 @@ class GameRoom:
             except asyncio.TimeoutError:
                 pass
 
-    def _log_step(self, actions: dict[int, Any]) -> None:
+    def _log_step(self, actions: dict[int, Any], jam: dict[int, float] | None = None) -> None:
         """Simpan aksi satu langkah. Game deterministik, jadi seed + daftar ini cukup untuk membuat ulang match
-        (misalnya replay dari sudut pandang satu pemain)."""
-        self.langkah.append({str(p): a for p, a in actions.items()})
+        (misalnya replay dari sudut pandang satu pemain). ``jam``: detik berpikir (game dengan jam catur)."""
+        entry: dict[str, Any] = {str(p): a for p, a in actions.items()}
+        if jam:
+            entry["_jam"] = {str(p): t for p, t in jam.items()}
+        self.langkah.append(entry)
 
     async def _run(self) -> None:
         g, s = self.game, self.state
@@ -450,9 +453,12 @@ class GameRoom:
                         self.actions[p] = g.default(s, p)
                         timeouts.append(p)
 
+                durasi, batas = 0.0, []
                 if humans:
                     self.turn_start = time.time()
-                    self.deadline = self.turn_start + self.waktu
+                    batas = [b for b in (g.batas_waktu(s, p) for p in humans) if b is not None]
+                    durasi = float(min(max(min(batas), 3.0), 3600.0)) if batas else float(self.waktu)
+                    self.deadline = self.turn_start + durasi
                     await self._push_state([])
                     while any(p not in self.actions for p in humans):
                         if self.paused_at:
@@ -480,7 +486,14 @@ class GameRoom:
                     self.deadline = 0.0
                     await asyncio.sleep(0)
                 final = dict(self.actions)
-                self._log_step(final)
+                jam = None
+                if humans and batas:
+                    # waktu berpikir = jatah - sisa (deadline ikut digeser saat match dijeda, jadi jeda tidak terhitung)
+                    pakai = round(min(durasi, max(0.0, durasi - max(0.0, self.deadline - time.time()))), 1)
+                    jam = {p: pakai for p in humans}
+                self._log_step(final, jam)
+                if jam:
+                    g.pakai_waktu(s, jam)
                 events = g.apply(s, final)
                 if timeouts or auto:
                     events = [{"jenis": "waktu_habis", "pemain": [s["names"][p] for p in timeouts],
@@ -618,7 +631,7 @@ class GameRoom:
                             if d is not None:
                                 try:
                                     d = g.validate(s, p, d)
-                                except (ActionError, TypeError, ValueError):
+                                except Exception:  # noqa: BLE001
                                     d = None
                             if d is not None:      # pilihan yang terlihat di layar dikirim otomatis
                                 changed += [{"jenis": "waktu_habis", "pemain": [], "otomatis": [s["names"][p]]}] + self._apply_mandiri(p, d)
@@ -730,10 +743,7 @@ class GameRoom:
             # real-time: perintah masuk antrean untuk detak berikutnya (tanpa nomor langkah dan tanpa balasan)
             if self.pause_until > 0 or p not in self.game.pending(self.state):
                 return
-            try:
-                a = self.game.validate(self.state, p, action)
-            except ActionError as e:
-                raise RoomError(str(e)) from None
+            a = self._validasi(p, action)
             q = self.kemudi.setdefault(p, [])
             if not q or q[-1] != a:
                 if len(q) < 3:
@@ -753,10 +763,7 @@ class GameRoom:
             raise RoomError(f"Tunggu {max(1, round(sisa))} detik lagi (hukuman tebakan salah).", kode="tunggu")
         if p not in self.game.pending(self.state) or (not self.mandiri and p not in self.pending):
             raise RoomError("Belum giliranmu." if self.pause_until <= 0 else "Tunggu, hasil ronde sedang ditampilkan.")
-        try:
-            a = self.game.validate(self.state, p, action)
-        except ActionError as e:
-            raise RoomError(str(e)) from None
+        a = self._validasi(p, action)
         if self.mandiri:
             self.drafts.pop(p, None)
             events = self._apply_mandiri(p, a)
@@ -789,6 +796,17 @@ class GameRoom:
         await self._send(m, {"type": "batal_ok", "step": self.step})
         await self.broadcast({"type": "batal", "kursi": p, "step": self.step})
 
+    def _validasi(self, p: int, action: Any) -> Any:
+        """Validasi aksi pemain. Pesan ActionError diteruskan ke pemain; error lain (bug di validasi game atau angka
+        aneh seperti 1e400) ditolak dengan pesan umum, tanpa memutus koneksi pemain."""
+        try:
+            return self.game.validate(self.state, p, action)
+        except ActionError as e:
+            raise RoomError(str(e)) from None
+        except Exception:  # noqa: BLE001
+            log.exception("validasi aksi gagal (%s)", self.game.id)
+            raise RoomError("Aksi tidak bisa diproses.") from None
+
     def draft(self, m: Member, action: Any, step: Any = None) -> None:
         """Pilihan yang sedang terlihat di layar pemain (belum menekan kirim). Dipakai otomatis kalau waktunya habis."""
         if self.status != "main" or self.state is None:
@@ -803,7 +821,7 @@ class GameRoom:
             return
         try:
             self.drafts[p] = self.game.validate(self.state, p, action)
-        except (ActionError, TypeError, ValueError):
+        except Exception:  # noqa: BLE001 — pilihan sementara yang tidak sah cukup dibuang
             self.drafts.pop(p, None)
 
     async def next_round(self, m: Member, step: Any = None) -> None:

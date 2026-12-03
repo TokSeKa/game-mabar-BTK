@@ -29,13 +29,66 @@ export function Gambar({ g, kode, big }: { g?: G | null; kode?: string; big?: bo
   return (
     <span className={`tg-pic ${big ? 'big' : ''}`}>
       {url && !broken ? <img src={url} alt={g.nama ?? ''} onError={() => setBroken(true)} />
-        : <span className="tg-emoji">{g.emoji || '🖼️'}</span>}
-      <b>{g.nama}</b>
+        : g.emoji ? <span className="tg-emoji">{g.emoji}</span> : <span className="tg-word">{g.nama}</span>}
+      {(g.emoji || url) && <b>{g.nama}</b>}
     </span>
   );
 }
 
-export function RTebakGambar({ view, names, me, canAct, act, replay, kode }: RenderProps) {
+/** Fase tulis (mode Tulisan pemain): tiap pemain menulis kata sesuai kategorinya. */
+function Tulis({ view: v, names, me, canAct, act, replay }: RenderProps) {
+  const myName = me != null ? names[me] : null;
+  const n: number = v.isian_per_pemain ?? 1;
+  const [kata, setKata] = useState<string[]>(() => Array(n).fill(''));
+  const [terkirim, setTerkirim] = useState<string[] | null>(null);
+  const sudah: string[] = v.sudah_tulis ?? [];
+  // server baru memproses setelah semua pemain mengirim, jadi tanda "terkirim" disimpan di sini
+  const selesai = !!myName && (sudah.includes(myName) || (!!terkirim && !canAct));
+  const isi = kata.map((k) => k.trim()).filter(Boolean);
+  const kirim = () => {
+    if (isi.length !== n) return;
+    setTerkirim(isi);
+    act({ tulis: isi });
+  };
+  return (
+    <div className="game-grid tg">
+      <div className="panel">
+        <div className="row"><b>✍️ Tulis kata</b></div>
+        {me != null && !replay && (
+          selesai ? (
+            <div className="turn-note done">✅ Terkirim: <b>{(v.tulisan_saya?.length ? v.tulisan_saya : (terkirim ?? []).map((k) => k.split('|')[0].trim())).join(', ')}</b>. Menunggu pemain lain…</div>
+          ) : (
+            <form className="tg-tulis" onSubmit={(e) => { e.preventDefault(); kirim(); }}>
+              <p>Kategori untukmu: <b className="tg-kat">{v.kategori_saya ?? '-'}</b></p>
+              <p className="hint">
+                Tulis {n > 1 ? `${n} kata` : 'satu kata/nama'} sesuai kategori. Kata ini akan ditebak pemain lain, bukan kamu.
+                Boleh tambah nama lain setelah garis tegak, misalnya <code>Soekarno | Bung Karno</code>.
+              </p>
+              {kata.map((k, i) => (
+                <input key={i} className="input" value={k} maxLength={80} placeholder={`Kata ${i + 1}`} disabled={!canAct}
+                  onChange={(e) => setKata((x) => x.map((y, j) => (j === i ? e.target.value : y)))} />
+              ))}
+              <button type="submit" className="btn primary" disabled={!canAct || isi.length < n}>Kirim</button>
+            </form>
+          )
+        )}
+        {v.tulisan && (
+          <ul className="hist small">
+            {names.map((nm) => <li key={nm}><b>{nm}</b> ({v.kategori_tulis?.[nm]}): {(v.tulisan[nm] ?? []).join(', ') || '…'}</li>)}
+          </ul>
+        )}
+        {(me == null || replay) && !v.tulisan && <p className="hint">Para pemain sedang menulis kata.</p>}
+      </div>
+    </div>
+  );
+}
+
+export function RTebakGambar(props: RenderProps) {
+  if (props.view?.fase === 'tulis') return <Tulis {...props} />;
+  return <Main {...props} />;
+}
+
+function Main({ view, names, me, canAct, act, replay, kode }: RenderProps) {
   const v = view;
   const myName = me != null ? names[me] : null;
   const [tanya, setTanya] = useState('');
@@ -71,6 +124,7 @@ export function RTebakGambar({ view, names, me, canAct, act, replay, kode }: Ren
                 <Gambar g={v.gambar?.[n]} kode={kode} />
                 <span className="tg-who"><NameChip name={n} idx={i} />{n === myName && <small> (kamu)</small>}</span>
                 <small className="tg-st">{st === 'menang' ? '🎉 menang' : st === 'kalah' ? '💀 kalah' : `salah ${v.salah?.[n] ?? 0}/${v.kesempatan}`}</small>
+                {v.penulis?.[n] !== undefined && <small className="hint">ditulis {v.penulis[n] ?? 'sistem'}</small>}
               </button>
             );
           })}

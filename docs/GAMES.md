@@ -4,7 +4,7 @@ Satu server, tiga pintu masuk di halaman depan:
 
 | Pintu | Isi | Alamat |
 |---|---|---|
-| **Arena Mabar** | 22 game main bareng. Setiap kursi boleh manusia atau bot (kecuali game khusus manusia), boleh dicampur. | `#main` |
+| **Arena Mabar** | 35 game main bareng. Setiap kursi boleh manusia atau bot (kecuali game khusus manusia), boleh dicampur. | `#main` |
 | **Suit Bot Arena** | Adu bot batu-gunting-kertas dengan editor blok/Python, replay animasi, turnamen, liga. | `#suit` |
 | **Kilas Pasar** | Simulasi trading dengan candle asli kripto & saham. | `#pasar` |
 
@@ -32,7 +32,21 @@ Isi dokumen:
   [Ular Mabar](#18-ular-mabar) ·
   [Tembak Jitu](#19-tembak-jitu) ·
   [Hitung Uang](#20-hitung-uang) ·
-  [Tebak Gambar](#21-tebak-gambar)
+  [Tebak Gambar](#21-tebak-gambar) ·
+  [Robot Tarung](#22-robot-tarung) ·
+  [Susun (Angka & Kata)](#23-susun-angka--kata) ·
+  [Undercover](#24-undercover) ·
+  [Buka Tirai](#25-buka-tirai) ·
+  [Dadu Bohong](#26-dadu-bohong) ·
+  [Kudeta](#27-kudeta) ·
+  [Sandi Kata](#28-sandi-kata) ·
+  [Rebutan Lauk](#29-rebutan-lauk) ·
+  [Adu Pagar](#30-adu-pagar) ·
+  [Dewan Rahasia](#31-dewan-rahasia) ·
+  [Blok Wilayah](#32-blok-wilayah) ·
+  [Saham Gorengan](#33-saham-gorengan) ·
+  [Pulau Rempah](#34-pulau-rempah) ·
+  [Diplomasi Nusantara](#35-diplomasi-nusantara)
 - [Suit Bot Arena](#suit-bot-arena)
 - [Kilas Pasar](#kilas-pasar)
 
@@ -500,6 +514,11 @@ sah terdekat, **tebakan lawan rahasia** (setelah ronde hanya rata-rata/median, t
   salah mengurangi kesempatan. Selesai saat semua sudah menebak/kalah, atau saat ada satu pemenang (opsi).
 - Gambar: emoji dari 7 kategori bawaan, **isian tambahan** host (emoji + nama + alias), dan **foto yang diunggah host** (diperkecil
   otomatis, disimpan di memori room dan ikut terhapus bersama room). Nama tertentu bisa dibuang dari kategori bawaan.
+- **Mode Tulisan pemain (full kustom)**: pilih *Sumber tebakan → Tulisan pemain*. Host mengetik kategori (satu baris = tetap,
+  beberapa baris = diacak; satu kategori untuk semua atau acak per pemain). Saat game mulai, tiap pemain menulis 1–3 kata sesuai
+  kategorinya (boleh dengan nama lain: `Soekarno | Bung Karno`). Kata dikumpulkan, diacak, lalu dibagikan sehingga tidak ada yang
+  mendapat kata tulisannya sendiri dan tidak ada kata kembar. Kartu tampil sebagai tulisan saja. Pemain yang kehabisan waktu tidak
+  menyumbang kata; kekurangannya diisi dari kategori bawaan. Di akhir game terlihat siapa penulis tiap kata.
 
 ## 22. Robot Tarung
 
@@ -513,13 +532,232 @@ sah terdekat, **tebakan lawan rahasia** (setelah ronde hanya rata-rata/median, t
   terus), atau tanpa senjata (penyeruduk: tabrakan depan 2× untuk lawan).
 - **Kerusakan per komponen**: armor sisi yang terkena menahan dulu; kalau habis, yang rusak rangka dan komponen di baliknya
   (depan → senjata, kiri/kanan → motor sisi itu, belakang → baterai). Baji mengangkat roda lawan, kubah memantulkan pukulan samping.
-- **Arena** (12–18 m): lubang di pojok (terbuka setelah 45 detik), gergaji lantai, palu arena, dinding berduri (opsi).
+- **Arena** (9–13 m): lubang di pojok (terbuka setelah 45 detik), gergaji lantai, palu arena, dinding berduri (opsi).
 - **Menang**: KO (rangka hancur, jatuh ke lubang, atau tidak bergerak 10 detik), atau nilai juri saat waktu habis (kerusakan 50%,
   agresi 25%, kontrol 25%). Poin: menang ronde +10, KO +3, +1 tiap 10 kerusakan.
 - **Kendali**: WASD/panah untuk jalan (gaya tank), Spasi untuk senjata (spinner/gergaji: nyala-mati; flipper/palu: tahan),
   E untuk berdiri lagi. Di HP: joystick kiri + tombol senjata/balik. Kamera **Arena / Dekat / Ikuti**, dan layar penuh.
 - Fisika berjalan di server (2D dari atas); browser hanya menggambar 3D dan menginterpolasi gerak. Three.js diunduh hanya saat
   game ini dibuka. Bot: 5 template (drum, gasing, pelempar, godam, buldoser), batas 3.000 langkah kode per detak.
+
+## 23. Susun (Angka & Kata)
+
+**2–4 pemain · bergiliran · khusus manusia**
+
+Susun keping di papan 15×15 seperti teka-teki silang. Tiap giliran pasang 1 keping atau lebih dalam satu baris/kolom tanpa
+celah, menempel keping yang sudah ada (langkah pertama menutupi bintang di tengah). Semua deret yang terbentuk harus sah.
+
+- **Mode Angka (mengikuti A-Math, Thailand)**: setiap deret harus persamaan yang benar, misalnya `3×4=12`, `20=5×4=10+10`,
+  `−6=4−10`, `2÷4=4÷8`. Angka 0–9 yang berdempetan jadi satu bilangan (maks. 3 angka, tidak boleh diawali 0); keping 10–20 tidak
+  bisa digabung; tanda − boleh di depan bilangan bukan nol; tidak ada + di depan bilangan; dua operator tidak boleh berdampingan;
+  kali/bagi dulu; tidak boleh bagi 0; boleh beberapa tanda =. Pecahan dihitung tepat (bisa dimatikan: mode bilangan bulat).
+  - **Set resmi 100 keping**: 0–9, 10–20, + − × ÷, keping pilihan +/− dan ×/÷, 11 tanda =, 4 keping kosong. **Set pemula 70
+    keping**: angka 0–16 dan 20, tanpa × dan ÷ terpisah.
+  - Rak 8 keping; memakai kedelapannya sekaligus **+40**.
+- **Mode Kata (bahasa Indonesia)**: setiap deret harus kata di kamus KBBI (singkatan seperti DPR, SMA, KG tidak sah; kata
+  2 huruf terbatas pada kata umum seperti *di, ke, ia, ya, oh*, nama huruf, dan not *do re mi*). Kamus **longgar** (bawaan)
+  juga menerima bentuk di- (*dimainkan*, *dipergunakan*) dan akhiran -nya/-lah/-kah/-pun/-ku/-mu; kamus **ketat** hanya entri
+  KBBI. Sebaran 100 keping huruf Indonesia (tanpa Q dan X, 2 keping kosong). Rak 7; memakai ketujuhnya **+50**.
+  - **Mode tantang** (seperti turnamen): kata tidak dicek saat dipasang. Pemain berikutnya boleh menantang: ada kata salah = langkah
+    dibatalkan dan penantang lanjut; semua kata sah = penantang kehilangan giliran. Langkah penutup (keping habis) bisa ditantang.
+- **Skor**: jumlah nilai keping tiap deret yang terbentuk. Petak oranye (×2) dan biru (×3) melipatgandakan keping baru; petak
+  kuning (×2) dan merah (×3) melipatgandakan seluruh deret. Bintang tengah: mode Angka keping ×3, mode Kata kata ×2.
+- **Tukar** keping memakan giliran (isi kantong minimal 5 untuk Angka, 7 untuk Kata); **lewat** juga boleh.
+- **Selesai** saat kantong kosong dan ada yang menghabiskan kepingnya (Angka: ia dapat 2× nilai sisa lawan; Kata: ia dapat nilai sisa
+  lawan dan lawan dikurangi nilai sisanya sendiri), atau semua pemain lewat/tukar 3 kali berturut-turut (semua dikurangi nilai sisa).
+- **Pengaturan**: main tim 2 lawan 2 (4 pemain), **papan acak** (petak bonus diacak, tetap simetris), **misi giliran** (misalnya
+  "pakai ÷: +10", "kata 6 huruf atau lebih: +10"). Preset: Bilangan bulat, Turnamen kata, Turnamen A-Math, Pesta.
+- **Mahir+** (aturan, mode Angka, tidak resmi): kantong ditambah keping `^` (pangkat, nilai 3), `√` (akar kuadrat, nilai 3),
+  `(` dan `)` (nilai 2), 3 keping masing-masing (set pemula: 2). Pangkat dihitung dari kanan (`2^3^2 = 2^9`), lebih dulu dari
+  kali/bagi; `−2^2 = −4`. Akar harus menghasilkan bilangan tepat (`√16`, `√(9÷4)`), pangkat harus bilangan bulat (maks. 40),
+  tidak ada kali tersembunyi (`2(3)`, `2√4` tidak sah), dan tanda − di depan hanya di awal ruas atau setelah kurung buka.
+  Keping kosong juga bisa jadi simbol ini. Di laptop: ketik `^`, `(`, `)`, dan `v` untuk √.
+- **Jam catur** (aturan, 0 = mati): tiap pemain punya bank waktu untuk seluruh game (turnamen: 22 menit), menggantikan batas
+  waktu per giliran. Hitung mundur giliran memakai bank pemain itu; sisa bank semua pemain tampil di papan skor. Bank habis:
+  setiap giliran berikutnya hanya 30 detik, dan setiap menit (atau bagiannya) lewat waktu **−10 poin** di akhir game.
+- **Tampilan**: ketuk keping lalu ketuk petak (keping kosong dan keping pilihan memunculkan pemilih simbol), atau di laptop klik
+  petak lalu ketik (klik lagi untuk ganti arah, Enter kirim, Backspace mundur, Esc tarik semua). Sebelum dikirim, setiap deret
+  ditampilkan dengan ✓/✗ beserta alasannya dan skornya. Panel **sisa keping** menghitung keping yang belum terlihat olehmu.
+
+## 24. Undercover
+
+Game tebak kata sosial untuk 3–12 orang (khusus manusia), paling seru sambil voice call atau kumpul langsung.
+
+- **Peran**: **Normal** (paling banyak) dapat kata yang sama; **Impostor** dapat kata yang mirip tapi beda (*kopi* vs *teh*);
+  **Mr. White** tidak dapat kata sama sekali. Bawaan: Normal dan Impostor tidak diberi tahu perannya, hanya katanya (bisa
+  dinyalakan di pengaturan). Mr. White selalu tahu. Jumlah tiap peran ditampilkan; Mr. White dikurangi otomatis kalau pemain
+  terlalu sedikit (Normal harus lebih banyak dari Impostor + Mr. White).
+- **Ronde**: bergiliran tiap pemain memberi **satu petunjuk** (diketik di layar, atau mode lisan: diucapkan lalu tekan Selesai).
+  Petunjuk tidak boleh memuat kata rahasianya sendiri. **Mr. White tidak pernah giliran pertama.** Lalu semua vote siapa yang
+  dikeluarkan; suara terbanyak keluar dan perannya diumumkan (bisa dirahasiakan sampai akhir).
+- **Seri**: bawaan, pemain yang seri memberi 1 petunjuk tambahan lalu vote ulang di antara mereka (masih seri = tidak ada yang
+  keluar). Bisa diganti: diundi, atau langsung tidak ada yang keluar.
+- **Mr. White ke-vote keluar**: ia menebak kata Normal (salah ketik 1 huruf masih diterima, bisa dimatikan). Benar = Mr. White
+  langsung menang.
+- **Menang**: Normal kalau semua Impostor dan Mr. White sudah keluar; Impostor & Mr. White kalau Normal tinggal 1 orang (atau
+  sampai batas ronde). Poin: tiap Normal 2 (termasuk yang sudah keluar), Mr. White 6, Impostor 10 (hanya yang bertahan).
+- **Kata**: 128 pasangan bawaan (makanan, hewan, tempat, benda, kegiatan) atau diketik host (`kata A / kata B` per baris).
+
+## 25. Buka Tirai
+
+Pesta kuis ala acara TV *Super Deal* untuk 2–10 orang (khusus manusia). Nilai hadiah terbanyak menang.
+
+- **Pilih tirai**: tiap ronde semua pemain diam-diam memilih satu tirai (jumlah tirai = pemain + 1, 3–6). Isinya hadiah besar
+  (motor, umrah, emas, kadang **mobil**), hadiah sedang/kecil, atau **ZONK** (pisang, sandal jepit, ember, ...). Daftar hadiah
+  ronde itu ditampilkan tanpa letaknya. Tirai yang dipilih beberapa orang isinya **dibagi rata**.
+- **Host mengintip**: satu tirai yang tidak dipilih siapa pun dibuka dulu.
+- **Tawaran**: tiap pemain ditawari **amplop** berisi uang pasti (dihitung dari rata-rata hadiah yang belum terbuka, kadang murah
+  hati, kadang pelit) atau **kotak misteri** (bisa zonk, bisa hadiah besar). Teman setirai yang mengambil amplop membuat isi
+  tirai jadi milik yang bertahan.
+- **Super Deal** (akhir game): boleh pertaruhkan semua hadiah di 1 dari 3 tirai: **×2**, **tetap**, atau **hangus**.
+- **Pengaturan**: jumlah ronde, jumlah tirai, tawaran amplop, kotak misteri, intip host, daftar hadiah, Super Deal.
+  Preset **Nekat**: tanpa tawaran dan tanpa info, murni keberuntungan.
+
+## 26. Dadu Bohong
+
+Game gertakan ala *Liar's Dice / Perudo* untuk 2–8 orang (khusus manusia). Pemain terakhir yang masih punya dadu menang.
+
+- **Ronde**: semua dadu dikocok; kamu hanya melihat dadumu sendiri. Bergiliran menawar **"minimal N dadu angka F di meja"**
+  (dihitung dari dadu semua pemain). Tawaran berikutnya harus lebih tinggi: jumlah lebih banyak, atau jumlah sama dengan
+  angka lebih besar.
+- **BOHONG!**: daripada menaikkan, tuduh tawaran terakhir. Semua dadu dibuka; kalau jumlahnya kurang, penawar kehilangan
+  1 dadu, kalau cukup, penuduh yang kehilangan 1 dadu. Yang kalah memulai ronde berikutnya; dadu habis = keluar.
+- **Joker** (bawaan): angka 1 ikut dihitung sebagai angka apa pun. Menawar angka 1 cukup setengah jumlahnya (dibulatkan ke
+  atas), kembali dari angka 1 harus 2× + 1, dan tawaran pembuka tidak boleh angka 1.
+- **TEPAT** (bawaan): tebak tawaran terakhir pas jumlahnya. Benar = dadumu +1 (maks. jumlah awal), salah = −1.
+- **Pengaturan**: dadu tiap pemain (2–6), joker, TEPAT, tampilkan jumlah dadu tiap pemain.
+
+## 27. Kudeta
+
+Game gertakan ala *Coup* untuk 2–6 orang (khusus manusia). Tiap pemain memegang **2 kartu peran rahasia**; kehilangan kartu
+berarti kartunya dibuka, dua-duanya terbuka = keluar. Pemain terakhir menang.
+
+- **Aksi umum**: Pendapatan +1 koin, Bantuan asing +2 (bisa diblok), **Kudeta** bayar 7 (lawan kehilangan 1 kartu, wajib
+  kalau koinmu 10+).
+- **Aksi peran** (boleh mengaku peran yang tidak kamu punya!): Bendahara **Pajak** +3 dan memblok bantuan asing ·
+  Pembunuh **Bunuh** bayar 3 (diblok Permaisuri) · Panglima **Rampas** 2 koin (diblok Panglima atau Duta) · Duta **Tukar**
+  kartu dengan tumpukan.
+- **Tantang**: siapa pun boleh menantang pengakuan peran, baik aksi maupun blok. Yang ketahuan bohong kehilangan 1 kartu
+  dan aksinya batal; kalau ternyata jujur, penantang yang kehilangan kartu dan kartu yang ditunjukkan dikocok ganti.
+- Dek berisi 3 kartu tiap peran. **Pengaturan**: koin awal (bawaan 2).
+
+## 28. Sandi Kata
+
+Game tebak kata beregu ala *Codenames* untuk 4–12 orang (khusus manusia): **Tim Merah** lawan **Tim Biru**.
+
+- **Papan** 5×5 kata: 9 milik tim yang mulai, 8 milik tim lain, 7 netral, 1 **BOM**. Tiap tim punya satu **pemberi sandi**
+  (acak) yang melihat warna semua kata.
+- **Giliran**: pemberi sandi mengetik **satu kata + angka** (misalnya `laut 2`; tidak boleh kata di papan atau bagiannya).
+  Penebak memilih kata; kalau penebak lebih dari satu, pilihan terbanyak yang dipakai (seri: pilihan pemain di kursi paling
+  awal). Boleh menebak sampai angka + 1 kali atau berhenti kapan saja.
+- Kata tim sendiri = lanjut; netral atau milik lawan = giliran pindah; **BOM** = timmu langsung kalah. Tim yang lebih dulu
+  membuka semua katanya menang.
+- Pemberi sandi yang kehabisan waktu dianggap lewat. Kalau 4 giliran berturut-turut lewat, game dihentikan dan tim dengan
+  sisa kata lebih sedikit menang.
+- **Pengaturan**: pembagian tim (selang-seling kursi atau acak), sumber kata (320 kata bawaan atau daftar dari host), boleh
+  menebak 1 kata lebih dari angka sandi.
+
+## 29. Rebutan Lauk
+
+Draft kartu makanan ala *Sushi Go* untuk 2–8 orang (khusus manusia). Skor terbanyak setelah 3 ronde menang.
+
+- **Tiap giliran** semua pemain diam-diam mengambil 1 kartu dari tangannya, lalu tangan dioper ke tetangga (ronde ganjil ke
+  kanan, genap ke kiri). Ronde selesai saat tangan habis. Jumlah kartu menyesuaikan jumlah pemain dan ronde.
+- **Nilai**: 🍗 Ayam 3 · 🐟 Ikan 2 · 🍳 Telur 1 · 🌶️ Sambal: lauk berikutnya ×3 · 🟫 Tempe: tiap 2 = 5 · 🍢 Sate: tiap 3 = 10 ·
+  🥟 Bakwan: 1/2/3/4/5+ kartu = 1/3/6/10/15.
+- 🍘 **Kerupuk** (×1–×3): tiap ronde, ikon terbanyak +6, kedua +3 (seri dibagi). 🍧 **Es campur** disimpan sampai akhir:
+  terbanyak +6, paling sedikit −6 (tanpa minus kalau 2 pemain).
+- **Pengaturan**: jumlah ronde (1–5), lihat isi tangan yang akan dioper kepadamu.
+
+## 30. Adu Pagar
+
+Balapan taktik ala *Quoridor* untuk 2–4 orang (khusus manusia) di papan 9×9. Yang pertama mencapai sisi seberang menang.
+
+- **Tiap giliran** pilih satu: **melangkah** 1 kotak (boleh **melompati** bidak lawan; kalau di belakangnya pagar atau tepi
+  papan, boleh serong ke sampingnya), atau **memasang pagar** sepanjang 2 kotak, mendatar atau tegak.
+- Pagar tidak boleh bertumpuk atau bersilangan, dan **setiap pemain harus tetap punya jalan** ke tujuannya (dicek server:
+  pagar yang menutup jalan ditolak).
+- Pagar tiap pemain: bawaan 10 (2 pemain), 7 (3 pemain), 5 (4 pemain); bisa diatur 1–20.
+- Waktu habis = bidak otomatis melangkah di jalur terpendek. Game dihentikan setelah 400 langkah (yang paling dekat tujuan
+  menang).
+
+## 31. Dewan Rahasia
+
+Game deduksi sosial untuk 5–10 orang (khusus manusia), **diadaptasi dari *Secret Hitler*** karya Goat, Wolf & Cabbage
+(lisensi [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)) dengan tema netral: **Warga Jujur** melawan
+**Sindikat** yang dipimpin **Bos** yang menyamar. Karena lisensinya, game ini tidak boleh dipakai untuk tujuan komersial.
+
+- **Peran rahasia**: anggota Sindikat saling kenal dan tahu siapa Bosnya; Bos hanya kenal anak buahnya di game 5–6 pemain.
+- **Tiap ronde**: **Ketua** (bergiliran) mencalonkan **Wakil**; wakil terpilih terakhir tidak boleh dicalonkan, begitu
+  juga ketua terakhir kalau pemain yang tersisa lebih dari 5. Semua memilih Ya/Tidak; gagal 3 kali berturut-turut = kebijakan teratas langsung
+  disahkan.
+- **Sidang**: ketua mengambil 3 kartu kebijakan, membuang 1, menyerahkan 2 ke wakil; wakil membuang 1 dan mengesahkan sisanya.
+  Isinya rahasia, jadi boleh berbohong soal kartu yang didapat!
+- **Kuasa** dari kebijakan **Korup** (tergantung jumlah pemain): intip 3 kartu teratas, selidiki kesetiaan, tunjuk ketua
+  berikutnya, penjarakan pemain. Setelah 5 kebijakan korup, wakil boleh mengusulkan **veto**.
+- **Menang**: Warga Jujur dengan 5 kebijakan **Bersih** atau memenjarakan Bos; Sindikat dengan 6 kebijakan Korup atau Bos
+  terpilih jadi wakil setelah 3 kebijakan korup.
+
+## 32. Blok Wilayah
+
+Game wilayah ala *Blokus* untuk 2–4 orang (khusus manusia). Kotak terpasang terbanyak menang.
+
+- Tiap pemain punya **21 keping** poliomino (1–5 kotak, total 89). Bergiliran memasang 1 keping; keping bisa **diputar** dan
+  **dibalik**; ketuk papan untuk pratinjau (merah = tidak sah), ketuk lagi untuk memasang.
+- Keping pertama menutupi **titik awal** (2 pemain: titik bertanda di papan 14×14; 3–4 pemain: sudut papan 20×20).
+- Keping berikutnya harus menyentuh kepingmu sendiri **hanya di sudut**, tidak boleh bersisian dengan kepingmu sendiri.
+  Bersisian dengan keping lawan boleh.
+- Tidak bisa memasang lagi? Tekan **Selesai**. Skor = kotak terpasang, +15 kalau semua keping terpasang, +5 lagi kalau keping
+  terakhir adalah keping 1 kotak.
+
+## 33. Saham Gorengan
+
+Game saham ala *Acquire* untuk 2–6 orang (khusus manusia). Uang terbanyak di akhir game menang.
+
+- **Giliranmu**: pasang 1 petak dari tangan di papan 12×9 → beli sampai 3 saham perusahaan yang sudah berdiri → ambil petak
+  baru.
+- Petak yang menyambung ke petak lepas **mendirikan** perusahaan (pendiri dapat 1 saham gratis); petak yang menyambung ke
+  satu perusahaan **membesarkannya** dan menaikkan harga sahamnya.
+- **Pencaplokan**: petak yang menyambungkan beberapa perusahaan membuat yang terbesar bertahan. Pemegang saham terbanyak
+  perusahaan yang bubar dapat bonus **10× harga**, kedua **5×**; lalu tiap pemegang memilih jual, tukar 2:1, atau simpan.
+- Perusahaan 11+ petak **aman** dari pencaplokan. Saat ada perusahaan 41+ petak atau semuanya aman, pemain yang sedang
+  giliran boleh **mengakhiri game**.
+- 7 perusahaan dalam 3 kelas harga (Tahu Bulat & Cireng murah; Bakwan, Pisang Molen & Risol sedang; Lumpia & Martabak mahal).
+- **Pengaturan**: modal awal (bawaan 6000), rahasiakan saham & uang pemain lain.
+
+## 34. Pulau Rempah
+
+Game membangun & berdagang ala *Catan* untuk 2–4 orang (khusus manusia). Yang pertama mencapai **10 poin** menang (bisa
+diatur 5–15).
+
+- **Poin**: desa 1, kota 2, jalan terpanjang (5+) 2, pasukan terbesar (3+ ksatria) 2, kartu poin 1.
+- **Awal**: tiap pemain memasang 2 desa + 2 jalan (urutan maju lalu mundur); desa kedua langsung memberi bahan.
+- **Giliran**: lempar 2 dadu, heksagon bernomor itu memberi bahan (🌲 kayu, 🧱 bata, 🌿 rempah, 🌾 padi, ⛰️ bijih) ke desa (1)
+  dan kota (2) di sudutnya. Lalu bangun jalan / desa / kota / kartu, tukar ke bank 4:1 (pelabuhan 3:1 atau 2:1), atau
+  **tawarkan tukar ke pemain lain**.
+- **Tawaran antarpemain**: negosiasinya lewat Discord; di game, pemain lain menerima atau menolak tawaranmu. Kalau beberapa
+  orang menerima, yang paling dekat urutan gilirannya yang dapat.
+- **Angka 7**: pemain dengan lebih dari 7 kartu **otomatis** membuang separuhnya (dari bahan yang paling banyak); pelempar
+  memindahkan **perampok** dan mencuri 1 kartu.
+- **Kartu**: Ksatria, Bangun 2 jalan, Panen raya, Monopoli, Poin.
+
+## 35. Diplomasi Nusantara
+
+Game perang tanpa dadu ala *Diplomacy* untuk 2–7 orang (khusus manusia). Tiap pemain memimpin satu kerajaan (Majapahit,
+Sriwijaya, Gowa, Kutai, Ternate, Aceh, Mataram, diundi) di peta 43 wilayah dengan 23 **pusat logistik** ★.
+
+- **Tujuan**: kuasai mayoritas pusat logistik (12 dari 23), atau terbanyak saat batas tahun (bawaan 8 tahun, bisa 2–30).
+- **Unit**: pasukan (**P**) di darat & pantai, kapal (**K**) di laut & pantai. Pasukan menyeberang antarpulau lewat **selat**
+  (garis titik-titik di peta).
+- **Tiap musim semua menulis perintah serentak**: ketuk unit → **Tahan**, **Gerak** ke wilayah tetangga (tujuan sah menyala),
+  atau **Dukung** unit lain (milik siapa pun) yang bergerak atau bertahan. Unit tanpa perintah bertahan.
+- **Penyelesaian**: kekuatan = 1 + dukungan sah; yang terkuat masuk, kekuatan sama = semua terpental. Dukungan **putus**
+  kalau pendukungnya diserang dari wilayah lain. Unit sendiri tidak bisa mengusir unit sendiri. Unit yang terusir **bubar**.
+- **Akhir Musim Timur**: pusat logistik jadi milik yang menempatinya; unit disesuaikan dengan jumlah pusat (bangun di pusat
+  asal yang kosong, atau bubarkan unit).
+- Waktu menulis perintah 180 detik per musim. **Negosiasi, aliansi, dan pengkhianatan lewat Discord.**
+- **Penyederhanaan** dari aturan Diplomacy: tidak ada konvoi (diganti selat), unit yang terusir langsung bubar (tanpa fase
+  mundur), dan tidak ada pantai ganda.
 
 ---
 

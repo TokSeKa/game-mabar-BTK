@@ -52,9 +52,14 @@ export function Reveal({ gid, reveal, names, lastView, kode }: { gid: string; re
   if (gid === 'tebakgambar' && reveal?.gambar) {
     return (
       <div className="panel">
-        <h3>Gambar semua pemain</h3>
+        <h3>{reveal.penulis ? 'Kata semua pemain' : 'Gambar semua pemain'}</h3>
         <div className="tg-reveal">
-          {names.map((n) => <div key={n} className="tg-reveal-item"><Gambar g={reveal.gambar[n]} kode={kode} /><b>{n}</b></div>)}
+          {names.map((n) => (
+            <div key={n} className="tg-reveal-item">
+              <Gambar g={reveal.gambar[n]} kode={kode} /><b>{n}</b>
+              {reveal.penulis && <small className="hint">ditulis {reveal.penulis[n] ?? 'sistem (cadangan)'}</small>}
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -81,6 +86,28 @@ export function Reveal({ gid, reveal, names, lastView, kode }: { gid: string; re
             </div>
           ))}
         </div>
+      </div>
+    );
+  }
+  if (gid === 'undercover' && reveal.peran) {
+    return (
+      <div className="panel">
+        <h3>Peran & kata</h3>
+        <p>Kata Normal: <b>{reveal.kata?.normal}</b> · Kata Impostor: <b>{reveal.kata?.impostor}</b></p>
+        {Object.entries(reveal.peran).map(([n, r]: [string, any]) => (
+          <p key={n}><NameChip name={n} idx={names.indexOf(n)} /> {r === 'Mr. White' ? '🎩' : r === 'Impostor' ? '🕵️' : '🙂'} {r}</p>
+        ))}
+      </div>
+    );
+  }
+  if (gid === 'susun' && reveal.rak) {
+    const tampil = (f: string) => (f === '?' ? '□' : f === '+/-' ? '±' : f === '×/÷' ? '×÷' : f === '-' ? '−' : f.toUpperCase());
+    return (
+      <div className="panel">
+        <h3>Keping sisa di rak</h3>
+        {Object.entries(reveal.rak).map(([n, rak]: [string, any]) => (
+          <p key={n}><NameChip name={n} idx={names.indexOf(n)} /> {(rak as string[]).length ? (rak as string[]).map(tampil).join(' ') : '— habis —'}</p>
+        ))}
       </div>
     );
   }

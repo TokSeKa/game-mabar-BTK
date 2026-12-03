@@ -366,3 +366,51 @@ def test_unggah_foto_host_dan_tampil(client):
         a.send_json({"type": "foto", "data": "data:image/png;base64," + base64.b64encode(b"bukan gambar").decode()})
         assert "bukan gambar" in until(a, "error")["message"]
     assert client.get("/api/main/foto/ZZZZZ/abc").status_code == 404
+
+
+def test_tebak_gambar_tulisan_pemain_tidak_pernah_dapat_kata_sendiri():
+    from app.games.g_tebakgambar import TebakGambar
+    g = TebakGambar()
+    for seed in range(40):
+        for n in (2, 3, 5):
+            names = [f"P{i}" for i in range(n)]
+            cfg = g.clean_settings({"sumber": "pemain", "kategori_teks": "Hewan\nTokoh\nMakanan", "kategori_acak": "beda",
+                                    "isian_per_pemain": 1 + seed % 3})
+            s = g.init(cfg, names, seed)
+            assert s["fase"] == "tulis" and sorted(g.pending(s)) == list(range(n))
+            k = cfg["isian_per_pemain"]
+            for p in range(n):
+                a = g.validate(s, p, {"tulis": [f"kata{p}-{j}" for j in range(k)]})
+                g.apply(s, {p: a})
+            assert s["fase"] == "tanya"
+            assert all(it["penulis"] != i for i, it in enumerate(s["gambar"]))
+            assert len({it["nama"] for it in s["gambar"]}) == n
+            # kategori yang terlihat = kategori yang diberikan ke penulis kata itu
+            assert all(it["kategori"] == s["kat_tulis"][it["penulis"]] for it in s["gambar"])
+
+
+def test_tebak_gambar_tulisan_pemain_validasi_rahasia_dan_waktu_habis():
+    import pytest
+    from app.games.base import ActionError
+    from app.games.g_tebakgambar import TebakGambar
+    g = TebakGambar()
+    cfg = g.clean_settings({"sumber": "pemain", "kategori_teks": "Tokoh terkenal", "isian_per_pemain": 2})
+    s = g.init(cfg, ["A", "B", "C"], 1)
+    assert g.observe(s, 0)["kategori_saya"] == "Tokoh terkenal"
+    with pytest.raises(ActionError):
+        g.validate(s, 0, {"tulis": ["Soekarno"]})            # kurang dari 2
+    with pytest.raises(ActionError):
+        g.validate(s, 0, {"tulis": ["Habibie", "habibie"]})  # kembar
+    g.apply(s, {0: g.validate(s, 0, {"tulis": ["Soekarno | Bung Karno", "Habibie"]})})
+    with pytest.raises(ActionError):
+        g.validate(s, 0, {"tulis": ["X", "Y"]})              # sudah terkirim
+    assert "tulisan" not in g.observe(s, 1) and g.observe(s, 1)["sudah_tulis"] == ["A"]
+    # B dan C kehabisan waktu: kata cadangan dari kategori bawaan dipakai, tidak ada yang dapat kata sendiri
+    g.apply(s, {1: g.default(s, 1), 2: g.default(s, 2)})
+    assert s["fase"] == "tanya"
+    assert s["gambar"][0]["penulis"] is None                 # A tidak boleh dapat kata A sendiri
+    v = g.observe(s, 1)
+    assert v["gambar"]["B"]["rahasia"] and v["gambar"]["A"]["rahasia"] is False
+    # tebak alias
+    s["giliran"] = 1
+    assert g._benar(s, 1, "bung karno") == (s["gambar"][1]["nama"] == "Soekarno")

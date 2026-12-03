@@ -538,8 +538,8 @@ export class Arena3D {
         if (pts.length) {
           x0 = Math.min(...pts.map((p) => p.x)); x1 = Math.max(...pts.map((p) => p.x));
           z0 = Math.min(...pts.map((p) => p.y)); z1 = Math.max(...pts.map((p) => p.y));
-          const minSpan = 7.5;
-          const pad = 2.2;
+          const minSpan = 6;
+          const pad = 1.9;
           const grow = (a: number, b: number) => {
             const c = (a + b) / 2;
             const half = Math.max(minSpan, b - a + 2 * pad) / 2;

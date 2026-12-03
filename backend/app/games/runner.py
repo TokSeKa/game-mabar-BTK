@@ -87,7 +87,9 @@ def sudut_sync(game_id: str, cfg: dict[str, Any], names: list[str], seed: int, l
     viewer = kursi if kursi >= 0 else None
     frames = [{"step": 0, "view": view(), "events": []}]
     for k, entry in enumerate(langkah, start=1):
-        actions = {int(p): a for p, a in entry.items()}
+        actions = {int(p): a for p, a in entry.items() if not p.startswith("_")}
+        if entry.get("_jam"):
+            g.pakai_waktu(s, {int(p): float(t) for p, t in entry["_jam"].items()})
         events = [x for x in (g.event_for(s, e, viewer) for e in g.apply(s, actions)) if x is not None]
         frames.append({"step": k, "view": view(), "events": events})
     return thin_frames(frames, g.max_frames)

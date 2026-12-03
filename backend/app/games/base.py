@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import math
 import random
 from dataclasses import dataclass, field
 from typing import Any, Callable
@@ -62,7 +63,7 @@ class Setting:
                 ok = [p[0] for p in (self.pilihan or [])]
                 return v if v in ok else self.default
             x = float(v)
-            if x != x:  # NaN
+            if not math.isfinite(x):  # NaN / tak hingga
                 return self.default
             if self.min is not None:
                 x = max(self.min, x)
@@ -183,6 +184,14 @@ class Game:
         deterministik: match bisa dibuat ulang dari seed + aksi tanpa tahu waktunya."""
         return 0.0
 
+    def batas_waktu(self, s: dict[str, Any], p: int) -> float | None:
+        """Jam catur: detik maksimal giliran kursi ``p`` saat ini (menggantikan timer room). None = timer room biasa."""
+        return None
+
+    def pakai_waktu(self, s: dict[str, Any], dipakai: dict[int, float]) -> None:
+        """Jam catur: catat detik berpikir kursi yang baru beraksi. Dipanggil room tepat sebelum ``apply`` dan ikut
+        dicatat di log langkah (kunci ``_jam``), jadi replay yang dibuat ulang dari seed + aksi tetap sama."""
+
     def result(self, s: dict[str, Any]) -> dict[str, Any]:
         sc = self.scores(s)
         order = rank_by(sc, self.tiebreak(s))
@@ -237,11 +246,15 @@ BASE_DOCS = [
 def as_int(v: Any, what: str = "angka") -> int:
     if isinstance(v, bool):
         raise ActionError(f"{what} harus berupa angka")
-    if isinstance(v, (int, float)) and v == v:
+    if isinstance(v, int):
+        return v
+    if isinstance(v, float) and math.isfinite(v):
         return int(round(v))
     if isinstance(v, str):
         try:
-            return int(round(float(v.strip())))
+            x = float(v.strip())
         except ValueError:
-            pass
+            x = math.nan
+        if math.isfinite(x):
+            return int(round(x))
     raise ActionError(f"{what} harus berupa angka")

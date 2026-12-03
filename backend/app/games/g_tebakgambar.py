@@ -123,15 +123,28 @@ class TebakGambar(Game):
     jeda_pada, jeda_hasil = (), 0
     label_skor = "Poin"
     settings = [
-        Setting("kategori", "Kategori", "pilihan", "campur",
+        Setting("sumber", "Sumber tebakan", "pilihan", "bawaan",
+                pilihan=[["bawaan", "Kategori bawaan & isian host (emoji / foto)"],
+                         ["pemain", "Tulisan pemain (full kustom)"]],
+                ket="Tulisan pemain: sebelum main, tiap pemain menulis kata sesuai kategori. Kata dikumpulkan, diacak, "
+                    "lalu dibagikan ke pemain lain (tidak pernah ke penulisnya sendiri)."),
+        Setting("kategori_teks", "Kategori (satu per baris)", "teks", "Tokoh terkenal\nHewan\nMakanan\nBenda\nTempat",
+                grup="dasar", cleaner=bersihkan_daftar, jika={"sumber": "pemain"},
+                ket="Satu baris = kategori tetap. Beberapa baris = kategori diacak."),
+        Setting("kategori_acak", "Kalau kategorinya lebih dari satu", "pilihan", "sama", grup="dasar",
+                jika={"sumber": "pemain"},
+                pilihan=[["sama", "Satu kategori acak untuk semua pemain"], ["beda", "Tiap pemain dapat kategori acak sendiri"]]),
+        Setting("isian_per_pemain", "Kata yang ditulis tiap pemain", "int", 1, 1, 3, grup="dasar", jika={"sumber": "pemain"},
+                ket="Lebih dari 1 = makin sulit menebak siapa penulis katamu."),
+        Setting("kategori", "Kategori", "pilihan", "campur", jika={"sumber": "bawaan"},
                 pilihan=[["campur", "Campur semua kategori"], ["hewan", "Hewan"], ["makanan", "Makanan & minuman"],
                          ["benda", "Benda"], ["profesi", "Profesi"], ["tempat", "Tempat"], ["kendaraan", "Kendaraan"],
                          ["olahraga", "Olahraga"], ["kustom", "Hanya isian tambahan di bawah"]]),
-        Setting("tambahan", "Isian tambahan (satu per baris)", "teks", "", grup="dasar", foto=True,
+        Setting("tambahan", "Isian tambahan (satu per baris)", "teks", "", grup="dasar", foto=True, jika={"sumber": "bawaan"},
                 cleaner=bersihkan_daftar,
                 ket="Format: emoji lalu nama, alias setelah garis tegak. Contoh: \"🦖 Dinosaurus | dino\". Foto yang "
                     "diunggah otomatis ditambahkan sebagai \"foto:kode Nama\" (ganti Nama-nya)."),
-        Setting("kecualikan", "Buang dari kategori bawaan (satu nama per baris)", "teks", "", grup="dasar",
+        Setting("kecualikan", "Buang dari kategori bawaan (satu nama per baris)", "teks", "", grup="dasar", jika={"sumber": "bawaan"},
                 cleaner=bersihkan_daftar, ket="Nama yang ditulis di sini tidak akan muncul. Contoh: Ular"),
         Setting("jawaban", "Tombol jawaban", "pilihan", "3",
                 pilihan=[["3", "3 pilihan: Ya / Tidak / Mungkin"], ["5", "5 pilihan: Ya / Mungkin ya / Tidak tahu / Mungkin tidak / Tidak"]]),
@@ -144,7 +157,7 @@ class TebakGambar(Game):
         Setting("tanya_per_giliran", "Pertanyaan per giliran", "int", 1, 1, 5, grup="aturan"),
         Setting("penjawab", "Yang menjawab pertanyaan", "pilihan", "semua", grup="aturan",
                 pilihan=[["semua", "Semua pemain lain (hasilnya dirangkum)"], ["satu", "Satu pemain (bergiliran: pemain berikutnya)"]]),
-        Setting("gambar_beda", "Setiap pemain beda kategori", "bool", False, grup="kejutan", jika={"kategori": "campur"},
+        Setting("gambar_beda", "Setiap pemain beda kategori", "bool", False, grup="kejutan", jika={"sumber": "bawaan", "kategori": "campur"},
                 ket="Kategori tiap pemain diacak terpisah, dan kategorimu tidak diberitahukan."),
         Setting("kasih_kategori", "Beri tahu kategori gambarmu", "bool", True, grup="informasi"),
     ]
@@ -202,6 +215,16 @@ mungkin_tidak, tidak)."""
              "fase": "tanya", "tanya_sisa": cfg["tanya_per_giliran"], "pertanyaan": None, "jawaban": {},
              "tanya_total": [0] * n}
         r = rng(s, "gambar")
+        if cfg.get("sumber") == "pemain":
+            kats = [ln.strip()[:40] for ln in str(cfg.get("kategori_teks") or "").split("\n") if norm(ln)] or ["Bebas"]
+            if cfg.get("kategori_acak") == "beda" and len(kats) > 1:
+                urut = kats[:]
+                r.shuffle(urut)
+                s["kat_tulis"] = [urut[i % len(urut)] for i in range(n)]
+            else:
+                s["kat_tulis"] = [r.choice(kats)] * n
+            s["fase"], s["tulisan"], s["gambar"] = "tulis", {}, [None] * n
+            return s
         if cfg["kategori"] == "campur" and cfg["gambar_beda"]:
             gambar = []
             used: set[str] = set()
@@ -234,14 +257,19 @@ mungkin_tidak, tidak)."""
             return []
         if s["fase"] == "jawab":
             return [q for q in self._answerers(s) if q not in s["jawaban"]]
+        if s["fase"] == "tulis":
+            return [q for q in range(len(s["names"])) if str(q) not in s["tulisan"]]
         return [s["giliran"]]
 
     # ------------------------------------------------------------ tampilan
-    def _item_view(self, s, i, show: bool) -> dict[str, Any]:
+    def _item_view(self, s, i, show: bool) -> dict[str, Any] | None:
         it = s["gambar"][i]
+        if it is None:
+            return None
         kat = it.get("kategori")
         if not show:
-            return {"rahasia": True, "kategori": kat if s["cfg"]["kasih_kategori"] and not s["cfg"]["gambar_beda"] else None}
+            beda = s["cfg"]["gambar_beda"] and s["cfg"].get("sumber") != "pemain"
+            return {"rahasia": True, "kategori": kat if s["cfg"]["kasih_kategori"] and not beda else None}
         return {"rahasia": False, "emoji": it["emoji"], "nama": it["nama"], "foto": it["foto"], "kategori": kat}
 
     def _view(self, s, viewer):
@@ -262,7 +290,26 @@ mungkin_tidak, tidak)."""
                 "salah": {n[i]: s["salah"][i] for i in range(len(n))}, "kesempatan": c["kesempatan"],
                 "catatan": {n[i]: [dict(x) for x in s["catatan"][i]] for i in range(len(n))},
                 "skor": dict(zip(n, s["skor"])), "urut_menang": [n[i] for i in s["urut_menang"]],
-                "akhir": c["akhir"]}
+                "akhir": c["akhir"], **self._tulis_view(s, viewer)}
+
+    def _tulis_view(self, s, viewer) -> dict[str, Any]:
+        if "kat_tulis" not in s:
+            return {}
+        n = s["names"]
+        out: dict[str, Any] = {"sumber": "pemain", "isian_per_pemain": s["cfg"]["isian_per_pemain"],
+                               "sudah_tulis": [n[int(q)] for q in s["tulisan"]]}
+        if viewer == "semua":
+            out["kategori_tulis"] = {n[i]: k for i, k in enumerate(s["kat_tulis"])}
+            out["tulisan"] = {n[int(q)]: [x["nama"] for x in xs] for q, xs in s["tulisan"].items()}
+            out["penulis"] = {n[i]: (n[it["penulis"]] if it.get("penulis") is not None else None)
+                              for i, it in enumerate(s["gambar"]) if it}
+        elif isinstance(viewer, int):
+            out["kategori_saya"] = s["kat_tulis"][viewer]
+            out["tulisan_saya"] = [x["nama"] for x in s["tulisan"].get(str(viewer), [])]
+        if self.over(s):
+            out["penulis"] = {n[i]: (n[it["penulis"]] if it.get("penulis") is not None else None)
+                              for i, it in enumerate(s["gambar"]) if it}
+        return out
 
     def public(self, s):
         return self._view(s, None)
@@ -275,6 +322,28 @@ mungkin_tidak, tidak)."""
 
     # ------------------------------------------------------------ aksi
     def validate(self, s, p, a):
+        if s["fase"] == "tulis":
+            if str(p) in s["tulisan"]:
+                raise ActionError("katamu sudah terkirim")
+            xs = a.get("tulis") if isinstance(a, dict) else None
+            if isinstance(xs, str):
+                xs = [xs]
+            if not isinstance(xs, list):
+                raise ActionError('kirim {"tulis": ["kata", ...]}')
+            want = s["cfg"]["isian_per_pemain"]
+            items, seen = [], set()
+            for x in xs[:want]:
+                it = parse_item(str(x or "").replace("\n", " ")[:120])
+                if not it:
+                    continue
+                k = norm(it["nama"])
+                if k in seen:
+                    raise ActionError(f"kata \"{it['nama']}\" ditulis dua kali")
+                seen.add(k)
+                items.append({"nama": it["nama"], "alias": it["alias"]})
+            if len(items) < want:
+                raise ActionError(f"tulis {want} kata" if want > 1 else "katanya masih kosong")
+            return {"tulis": items}
         if s["fase"] == "jawab":
             if isinstance(a, dict):
                 a = a.get("jawab")
@@ -299,6 +368,8 @@ mungkin_tidak, tidak)."""
         raise ActionError('kirim {"tanya": "..."}, {"tebak": "..."}, atau "lewat"')
 
     def default(self, s, p):
+        if s["fase"] == "tulis":
+            return {"tulis": []}        # waktu habis: tidak menyumbang kata
         if s["fase"] == "jawab":
             return {"jawab": "tidak_tahu" if s["cfg"]["jawaban"] == "5" else "mungkin"}
         return "lewat"
@@ -311,6 +382,13 @@ mungkin_tidak, tidak)."""
     def apply(self, s, actions):
         n, c = s["names"], s["cfg"]
         events: list[dict[str, Any]] = []
+        if s["fase"] == "tulis":
+            for q, a in actions.items():
+                s["tulisan"][str(q)] = [{**x, "kategori": s["kat_tulis"][q], "penulis": q} for x in a.get("tulis", [])]
+                events.append({"jenis": "tulis", "pemain": n[q], "jumlah": len(s["tulisan"][str(q)])})
+            if len(s["tulisan"]) == len(n):
+                self._bagikan(s, events)
+            return events
         if s["fase"] == "jawab":
             for q, a in actions.items():
                 s["jawaban"][q] = a["jawab"]
@@ -363,6 +441,53 @@ mungkin_tidak, tidak)."""
         self._next_turn(s, events)
         return events
 
+    def _bagikan(self, s, events):
+        """Kata pemain dibagikan acak: tiap pemain dapat satu kata tulisan orang lain, tidak ada kata kembar."""
+        n = len(s["names"])
+        r = rng(s, "bagikan")
+        semua, seen = [], set()
+        for q in range(n):
+            for it in s["tulisan"].get(str(q), []):
+                k = norm(it["nama"])
+                if k not in seen:
+                    seen.add(k)
+                    semua.append(it)
+        r.shuffle(semua)
+        hasil: list[dict[str, Any] | None] = [None] * n
+        urut = list(range(n))
+        r.shuffle(urut)
+
+        def cari(k: int, pakai: set[int]) -> bool:
+            if k == n:
+                return True
+            p = urut[k]
+            for j, it in enumerate(semua):
+                if j not in pakai and it["penulis"] != p:
+                    hasil[p] = it
+                    if cari(k + 1, pakai | {j}):
+                        return True
+            hasil[p] = None
+            return False
+
+        if not cari(0, set()):
+            # kata kurang (ada yang tidak menulis): isi sebisanya, sisanya dari kategori bawaan
+            pakai: set[int] = set()
+            for p in urut:
+                for j, it in enumerate(semua):
+                    if j not in pakai and it["penulis"] != p:
+                        hasil[p], _ = it, pakai.add(j)
+                        break
+            cadangan = [it for it in self._pool({**s["cfg"], "kategori": "campur", "tambahan": "", "kecualikan": ""})
+                        if norm(it["nama"]) not in seen]
+            r.shuffle(cadangan)
+            for p in urut:
+                if hasil[p] is None:
+                    it = cadangan.pop()
+                    hasil[p] = {"nama": it["nama"], "alias": it["alias"], "kategori": it["kategori"], "penulis": None}
+        s["gambar"] = [{"emoji": "", "foto": None, "alias": [], **it} for it in hasil]
+        s["fase"] = "tanya"
+        events.append({"jenis": "dibagikan", "jumlah": len(semua)})
+
     def _next_turn(self, s, events):
         n = len(s["names"])
         c = s["cfg"]
@@ -404,5 +529,10 @@ mungkin_tidak, tidak)."""
         return [-float(x) for x in s["tanya_total"]]
 
     def reveal(self, s):
-        return {"gambar": {s["names"][i]: {"emoji": it["emoji"], "nama": it["nama"], "foto": it["foto"]}
-                           for i, it in enumerate(s["gambar"])}}
+        n = s["names"]
+        out = {"gambar": {n[i]: {"emoji": it["emoji"], "nama": it["nama"], "foto": it["foto"]}
+                          for i, it in enumerate(s["gambar"]) if it}}
+        if "kat_tulis" in s:
+            out["penulis"] = {n[i]: (n[it["penulis"]] if it.get("penulis") is not None else None)
+                              for i, it in enumerate(s["gambar"]) if it}
+        return out
