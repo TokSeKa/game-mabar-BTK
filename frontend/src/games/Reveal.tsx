@@ -1,4 +1,6 @@
 import { Gambar } from './renderers/tebakgambar';
+import { AlbumCoret } from './renderers/coret';
+import { GaleriCoretan } from './renderers/tebakcoretan';
 import { useState } from 'react';
 import { NameChip } from './renderers/common';
 import { Grid } from './renderers/kapal';
@@ -108,6 +110,57 @@ export function Reveal({ gid, reveal, names, lastView, kode }: { gid: string; re
         {Object.entries(reveal.rak).map(([n, rak]: [string, any]) => (
           <p key={n}><NameChip name={n} idx={names.indexOf(n)} /> {(rak as string[]).length ? (rak as string[]).map(tampil).join(' ') : '— habis —'}</p>
         ))}
+      </div>
+    );
+  }
+  if (gid === 'rasawaktu' && reveal.ringkas) {
+    const baris = Object.entries(reveal.ringkas as Record<string, any>).sort((a, b) => a[1].rata_persen - b[1].rata_persen);
+    return (
+      <div className="panel">
+        <h3>Rasa waktu semua pemain</h3>
+        <ol className="rw-baris">
+          {baris.map(([n, x], k) => (
+            <li key={n}>
+              <span className="rk">{k + 1}</span><NameChip name={n} idx={names.indexOf(n)} />
+              <span>rata-rata meleset <b>{Number(x.rata_persen).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%</b></span>
+              <span className="hint">{x.percobaan} percobaan · 🎯 {x.jitu} jitu</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    );
+  }
+  if (gid === 'tebakcoretan' && reveal?.galeri?.length) {
+    return (
+      <div className="panel">
+        <h3>Galeri Tebak Coretan</h3>
+        <GaleriCoretan galeri={reveal.galeri} names={names} />
+      </div>
+    );
+  }
+  if (gid === 'coret' && lastView?.rantai) {
+    return (
+      <div className="panel">
+        <h3>Album Coret Berantai</h3>
+        <AlbumCoret rantai={lastView.rantai} names={names} me={null} sukaItem={reveal?.suka_item ?? lastView.suka_item} />
+      </div>
+    );
+  }
+  if (gid === 'nekat7' && reveal.pemain) {
+    return (
+      <div className="panel">
+        <h3>Rekap Nekat 7 ({reveal.ronde} ronde)</h3>
+        <div className="table-wrap">
+          <table className="tbl">
+            <thead><tr><th>Pemain</th><th>Total</th><th>🌟 7 angka</th><th>💥 hangus</th><th>Ronde terbaik</th></tr></thead>
+            <tbody>
+              {[...reveal.pemain].sort((x: any, y: any) => y.total - x.total).map((x: any) => (
+                <tr key={x.nama}><td><NameChip name={x.nama} idx={names.indexOf(x.nama)} /></td><td className="num">{x.total}</td>
+                  <td className="num">{x.tujuh}</td><td className="num">{x.hangus}</td><td className="num">{x.terbaik}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     );
   }

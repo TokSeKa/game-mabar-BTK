@@ -3,6 +3,7 @@
 #
 #   ./scripts/main-lokal.sh          nyalakan & tampilkan link
 #   ./scripts/main-lokal.sh link     tampilkan link lagi
+#   ./scripts/main-lokal.sh kirim    kirim link ke Discord lagi (butuh DISCORD_WEBHOOK_URL di .env)
 #   ./scripts/main-lokal.sh logs     lihat log
 #   ./scripts/main-lokal.sh stop     matikan
 #
@@ -11,6 +12,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 COMPOSE=(docker compose -f docker-compose.yml -f docker-compose.tunnel.yml)
+# shellcheck source=scripts/kirim-discord.sh
+source scripts/kirim-discord.sh
 
 cari_link() {
   "${COMPOSE[@]}" logs --no-log-prefix tunnel 2>/dev/null \
@@ -28,9 +31,13 @@ case "${1:-start}" in
     url=$(cari_link)
     if [ -n "$url" ]; then echo "$url"; else echo "Link belum ada. Jalankan dulu: $0" >&2; exit 1; fi
     exit 0 ;;
+  kirim)
+    url=$(cari_link)
+    if [ -n "$url" ]; then kirim_discord "$url" paksa; else echo "Link belum ada. Jalankan dulu: $0" >&2; exit 1; fi
+    exit 0 ;;
   start) ;;
   *)
-    echo "Pemakaian: $0 [start|link|logs|stop]" >&2; exit 1 ;;
+    echo "Pemakaian: $0 [start|link|kirim|logs|stop]" >&2; exit 1 ;;
 esac
 
 if ! command -v docker >/dev/null 2>&1; then
@@ -66,6 +73,8 @@ if [ -z "$url" ]; then
   echo "Game tetap bisa dibuka di laptop ini: http://127.0.0.1:${PORT}" >&2
   exit 1
 fi
+
+kirim_discord "$url"
 
 cat <<MSG
 

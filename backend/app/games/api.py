@@ -315,6 +315,13 @@ class HubConn:
         elif t == "mulai":
             await room.start(m)
             return
+        elif t == "ganti_game":
+            info = room.ganti_game(m, msg.get("game"))
+            await room.broadcast(info)
+        elif t == "usul_game":
+            room.usul_game(m, msg.get("game"))
+        elif t == "batal_usul":
+            room.batal_usul(m)
         elif t == "keluar":
             if room.status == "main":
                 m.online, m.send, m.kick, m.offline_since = False, None, None, 0.0
@@ -322,6 +329,7 @@ class HubConn:
             else:
                 room.seats = [s for s in room.seats if s.owner != m.id]
                 room.members.pop(m.id, None)
+                room.usulan.pop(m.id, None)
                 if room.host_id == m.id:
                     room.host_id = next((x.id for x in room.members.values() if x.online), next(iter(room.members), ""))
             self.room = self.member = None

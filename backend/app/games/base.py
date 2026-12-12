@@ -117,6 +117,7 @@ class Game:
     presets: list[dict[str, Any]] = []   # [{"id", "nama", "ket", "nilai": {setting: nilai}}] di luar "Standar"
     bot: bool = True                 # False: hanya pemain manusia (misalnya game ketangkasan yang dihitung di browser)
     bot_langkah: int = 20_000        # batas langkah kode bot per aksi (game real-time memakai batas lebih kecil)
+    sembunyi_timer: bool = False     # True: bar sisa waktu room tidak ditampilkan (game tebak waktu, jangan jadi jam)
 
     # ------------------------------------------------------------ wajib diisi game
     def init(self, cfg: dict[str, Any], names: list[str], seed: int) -> dict[str, Any]:
@@ -228,7 +229,7 @@ class Game:
             "timer": self.timer, "mandiri": self.mandiri, "settings": [x.meta() for x in self.settings],
             "jeda_pada": list(self.jeda_pada), "jeda_hasil": self.jeda_hasil, "presets": self.all_presets(),
             "templates": self.templates, "lib_docs": self.all_docs(), "label_skor": self.label_skor,
-            "aturan": self.aturan, "format_aksi": self.format_aksi, "bot": self.bot,
+            "aturan": self.aturan, "format_aksi": self.format_aksi, "bot": self.bot, "sembunyi_timer": self.sembunyi_timer,
             # game real-time: lama satu langkah (ms) dengan pengaturan bawaan, supaya replay diputar dengan kecepatan asli
             "detak_ms": round(self.detak(self.clean_settings({})) * 1000) or None,
         }

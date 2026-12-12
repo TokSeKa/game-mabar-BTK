@@ -8,6 +8,7 @@ import {
   fmt, getGames, getLiga, getPanduan, HUB_KEYS, KATEGORI_LABEL, latihan, loadSession, seatColor,
   type GameMeta, type LatihanResult, type LigaRow,
 } from './hubApi';
+import { GAME_ART, GameCard, pemainLabel } from './PilihGame';
 import { defaultSettings, SettingsForm } from './SettingsForm';
 import './hub.css';
 
@@ -17,11 +18,7 @@ export type MabarRoute =
   | { page: 'game'; gid: string; tab: GameTab }
   | { page: 'room'; entry: HubEntry; key: number };
 
-export const GAME_ART: Record<string, string> = {
-  suit: '✊✌️✋', poker: '🂡🃁', kapal: '🚢💥', robot: '🤖◆', kartu: '🃏🐉', tycoon: '🍢🧋',
-  lelang: '🔨💎', blotto: '🚩⚔️', kasdesa: '🏦🤝', duapertiga: '🔢🎯', farol: '🎡🏠', wordle: '🟩🔤', labirin: '🧭🚪', satu: '🟥🃏', evolusi: '🧬⬢', monopoli: '🏙️🎲',
-  domino: '⚄⚁', ular: '🐍🍎', tembak: '🎯🔫', hitunguang: '💵🧮', tebakgambar: '🖼️❓', robottarung: '🦾⚙️', susun: '🔢🔤', undercover: '🕵️🎩', tirai: '🎭🎁', dadu: '🎲🤥', kudeta: '👑🗡️', sandi: '🟥🟦', lauk: '🍗🍢', pagar: '🚧♟️', dewan: '🏛️🕵️', blok: '🟦🟨', saham: '📈🍤', rempah: '🏝️🌿', diplomasi: '🗺️⚔️',
-};
+export { GAME_ART };
 
 interface Props {
   route: MabarRoute;
@@ -96,17 +93,7 @@ function HubHome({ games, go, initialCode }: { games: GameMeta[]; go: (r: MabarR
         </div>
       </section>
       <div className="hub-grid">
-        {games.map((g) => (
-          <button key={g.id} type="button" className={`hub-card hc-${g.id}`} onClick={() => go({ page: 'game', gid: g.id, tab: 'main' })}>
-            <span className="hc-art" aria-hidden="true">{GAME_ART[g.id] ?? '🎲'}</span>
-            <b>{g.nama}</b>
-            <span className="hc-desc">{g.ringkas}</span>
-            <span className="hc-tags">
-              <span className="tag-mini">{g.min_pemain === g.max_pemain ? `${g.min_pemain} pemain` : `${g.min_pemain}–${g.max_pemain} pemain`}</span>
-              <span className="tag-mini">{KATEGORI_LABEL[g.kategori]}</span>
-            </span>
-          </button>
-        ))}
+        {games.map((g) => <GameCard key={g.id} g={g} onClick={() => go({ page: 'game', gid: g.id, tab: 'main' })} />)}
       </div>
     </div>
   );
@@ -122,7 +109,7 @@ function GamePage({ meta, tab, go, toast }: { meta: GameMeta; tab: GameTab; go: 
         <button type="button" className="btn small" onClick={() => go({ page: 'home' })}>← Semua game</button>
         <span className="gp-art" aria-hidden="true">{GAME_ART[meta.id]}</span>
         <h2>{meta.nama}</h2>
-        <span className="tag-mini">{meta.min_pemain === meta.max_pemain ? `${meta.min_pemain} pemain` : `${meta.min_pemain}–${meta.max_pemain} pemain`}</span>
+        <span className="tag-mini">{pemainLabel(meta)}</span>
         <span className="tag-mini">{KATEGORI_LABEL[meta.kategori]}</span>
       </div>
       <p className="hint gp-desc">{meta.ringkas}</p>

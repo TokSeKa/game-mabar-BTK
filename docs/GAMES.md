@@ -4,7 +4,7 @@ Satu server, tiga pintu masuk di halaman depan:
 
 | Pintu | Isi | Alamat |
 |---|---|---|
-| **Arena Mabar** | 35 game main bareng. Setiap kursi boleh manusia atau bot (kecuali game khusus manusia), boleh dicampur. | `#main` |
+| **Arena Mabar** | 40 game main bareng. Setiap kursi boleh manusia atau bot (kecuali game khusus manusia), boleh dicampur. | `#main` |
 | **Suit Bot Arena** | Adu bot batu-gunting-kertas dengan editor blok/Python, replay animasi, turnamen, liga. | `#suit` |
 | **Kilas Pasar** | Simulasi trading dengan candle asli kripto & saham. | `#pasar` |
 
@@ -46,7 +46,12 @@ Isi dokumen:
   [Blok Wilayah](#32-blok-wilayah) ·
   [Saham Gorengan](#33-saham-gorengan) ·
   [Pulau Rempah](#34-pulau-rempah) ·
-  [Diplomasi Nusantara](#35-diplomasi-nusantara)
+  [Diplomasi Nusantara](#35-diplomasi-nusantara) ·
+  [Rasa Waktu](#36-rasa-waktu) ·
+  [Nekat 7](#37-nekat-7) ·
+  [Ludo & Ular Tangga](#38-ludo--ular-tangga) ·
+  [Coret Berantai](#39-coret-berantai) ·
+  [Tebak Coretan](#40-tebak-coretan)
 - [Suit Bot Arena](#suit-bot-arena)
 - [Kilas Pasar](#kilas-pasar)
 
@@ -67,6 +72,20 @@ Panduan bot lengkap per game (untuk ditempel ke AI) ada di [docs/bot/](bot/READM
 5. Room yang **tidak punya satu pun orang online** selama 2 menit (atur dengan `ROOM_IDLE_SECONDS`) dihapus otomatis dari memori,
    termasuk match yang sedang berjalan. Waktu 2 menit itu cukup untuk refresh atau layar HP mati sebentar. Kalau orang terakhir
    menekan **Keluar** di lobby, room langsung dihapus. Hal yang sama berlaku untuk room Suit Bot Arena dan balapan Kilas Pasar.
+
+### Ganti game di room yang sama
+
+Satu link cukup untuk semalaman. Setelah match selesai (atau selama masih di lobby), host menekan **🔄 Ganti game** dan memilih
+game lain. Room kembali ke lobby dengan aturan & waktu **bawaan game baru**; kode/link room, anggota, penonton, pengaturan room
+(jeda bot, penonton melihat semua), dan **klasemen sesi** tetap.
+
+- **Pemain lain** menekan **💡 Usul game**. Host melihat daftar usulan ("Budi → Nekat 7") dengan tombol **Pakai**. Satu usulan
+  per orang (usul baru menggantikan yang lama), bisa dibatalkan, dan semua usulan hilang setelah game diganti.
+- **Kursi bot dihapus** (kode bot dibuat khusus satu game); kursi pemain yang dijadikan bot kembali dimainkan manusia. Host
+  bisa menambah bot lagi.
+- Kalau kursi melebihi batas pemain game baru, kursi **yang terakhir duduk** dilepas dan pemiliknya jadi penonton. Pemilih
+  game menandai game yang tidak muat, dan host dikonfirmasi dulu sebelum ada kursi yang dilepas atau bot yang dihapus.
+- Klasemen sesi menjumlahkan semua match lintas game (poin = jumlah pemain yang kamu kalahkan di tiap match).
 
 ### Kursi: manusia, bot, atau campur
 
@@ -758,6 +777,110 @@ Sriwijaya, Gowa, Kutai, Ternate, Aceh, Mataram, diundi) di peta 43 wilayah denga
 - Waktu menulis perintah 180 detik per musim. **Negosiasi, aliansi, dan pengkhianatan lewat Discord.**
 - **Penyederhanaan** dari aturan Diplomacy: tidak ada konvoi (diganti selat), unit yang terusir langsung bubar (tanpa fase
   mundur), dan tidak ada pantai ganda.
+
+## 36. Rasa Waktu
+
+Game "rasa waktu" untuk 1–12 orang (khusus manusia): tekan dua kali dengan jarak waktu **sepersis mungkin** dengan
+target, **tanpa melihat jam**.
+
+- **Cara menekan**: tekan **MULAI** (tombol besar di layar, **Spasi**, atau **Enter**), hitung dalam hati, tekan lagi untuk
+  **BERHENTI**. Klik di luar tombol tidak dihitung. Durasi diukur di browser masing-masing, jadi koneksi lambat tidak
+  berpengaruh. Selama menghitung tidak ada angka/jam di layar pemain; bar sisa waktu room juga disembunyikan.
+- **Asal target**: **tetap** (mis. 5 detik), **acak** dalam rentang, **ditentukan pemain** (bergiliran mengetik angka),
+  atau **tiru waktu**: tiap peserta merekam durasi sesukanya (juga tanpa angka), lalu meniru rekaman peserta lain setelah
+  melihat **lampu** menyala sepanjang rekaman itu sekali (ada bunyi bip). Mode tiru dinilai dengan selisih **persen**.
+- **Format**:
+  - **Semua lawan semua**: tiap ronde yang terdekat dapat 10 / 7 / 5 / 4 / 3 / 2 / 1 poin.
+  - **1 lawan 1 bergiliran**: tiap babak semua dipasangkan dengan lawan sepadan (sistem Swiss, sebisa mungkin tidak
+    bertemu dua kali); duel dimainkan satu per satu sementara yang lain **menonton** langsung. Menang duel = 1 poin;
+    jumlah ganjil = satu pemain bye (+1).
+  - **Tim lawan tim** (2–4 tim): rata-rata selisih anggota; tim terbaik tiap ronde dapat poin terbanyak.
+  - **Turnamen gugur**: bagan duel dengan bye otomatis; yang kalah menonton sampai final.
+  - Duel memakai 1 ronde, best of 3 (bawaan), atau best of 5; ronde seri tidak dihitung.
+- **Bonus**: selisih di bawah 0,1 detik (tiru: di bawah 3%) = **Jitu +3**. Tiru di semua lawan semua: kalau peniru
+  rekamanmu meleset ≥ 20%, kamu +2.
+- **Pengaturan lain**: tidak boleh lewat (melebihi target = 0 poin), penonton melihat timer berjalan (bisa dimatikan supaya
+  tidak ada yang membisiki hitungan di Discord), bunyi bip lampu tiru, **mode gangguan** (angka palsu & kedipan acak di
+  layar saat menghitung). Preset **Detik Jitu** dan **Kacau**.
+
+## 37. Nekat 7
+
+Gaya *Flip 7*, 2–12 pemain, boleh bot. Kartu dibuka satu per satu; berani ambil lagi atau berhenti?
+
+- **Dek 94 kartu**: kartu angka **0–12** (jumlah salinan = nilainya; angka 0 satu kartu), pengubah **+2, +4, +6, +8, +10, ×2**
+  (masing-masing satu), kartu aksi **Beku**, **Ambil Tiga**, **Nyawa Kedua** (masing-masing tiga). Pengubah dan kartu aksi bisa
+  dimatikan (preset **Polos**).
+- Awal ronde tiap pemain dapat 1 kartu terbuka (mulai dari pembagi; pembagi bergilir tiap ronde). Lalu tiap **putaran semua pemain
+  aktif memilih bersamaan**: **🎴 Ambil** (dapat 1 kartu, dibagikan urut kursi mulai pembagi) atau **✋ Berhenti** (mengamankan
+  poin ronde ini). Timer 20 detik; waktu habis = Berhenti.
+- **Angka kembar → hangus** (poin ronde 0), kecuali punya **Nyawa Kedua**: nyawa dan kartu kembar itu dibuang.
+- **7 angka berbeda** → bonus **+15** dan ronde langsung selesai untuk semua (pemain lain mengamankan poinnya, kecuali yang hangus).
+- **Kartu aksi**: penerimanya memilih sasaran (pemain yang masih aktif, boleh diri sendiri). **Beku**: sasaran langsung berhenti.
+  **Ambil Tiga**: sasaran menerima 3 kartu beruntun (berhenti lebih awal kalau hangus atau 7 angka); kartu aksi yang keluar di
+  tengahnya diselesaikan setelah ketiganya (dibuang kalau sasaran hangus). **Nyawa Kedua**: dipegang sendiri (maks 1); kalau sudah
+  punya, harus diberikan ke pemain aktif lain yang belum punya, atau dibuang kalau tidak ada. Kalau sasaran sahnya cuma satu,
+  kartu aksi dijalankan otomatis. Kartu aksi yang keluar saat pembagian awal diselesaikan setelah semua pemain mendapat kartu pertama.
+- **Poin ronde** = jumlah angka (×2 kalau punya ×2) + pengubah tambah. Game selesai di akhir ronde ketika ada total ≥ **target**
+  (100/200/300, bawaan 200). Seri: lebih banyak ronde 7 angka, lalu lebih sedikit hangus.
+- Dek tidak dikocok ulang tiap ronde; kartu di meja masuk tumpukan buang di akhir ronde. Dek habis → tumpukan buang dikocok jadi dek
+  baru (kartu yang sedang di meja tidak ikut). Panel **Sisa di dek** menunjukkan isi dek (bukan urutannya).
+- Opsi **Tampilkan peluang hangus** (bawaan mati, preset **Belajar**): tiap pemain melihat persen peluang kartu berikutnya membuatnya
+  hangus. Bot selalu bisa menghitungnya lewat `peluang_hangus()`.
+- Template bot: **Hati-hati** (berhenti di 20 poin / peluang 20%), **Nekat** (35 / 35%), **Pengejar** (makin nekat kalau tertinggal
+  ≥ 50 poin).
+
+## 38. Ludo & Ular Tangga
+
+Dua game papan klasik dalam satu game, 2–6 pemain, boleh bot. Pilih **Mode** di pengaturan.
+
+**Ludo**
+- Papan **silang 4 lengan** untuk 2–4 pemain, papan **heksagon 6 lengan** untuk 5–6 pemain (opsi: selalu heksagon). Warna: merah,
+  hijau, kuning, biru, ungu, oranye. Papan diputar supaya warnamu ada di bawah.
+- Tekan **🎲 Lempar**, lalu klik bidak yang berdenyut (petak tujuannya ditandai). Langkah sah cuma satu → bidak jalan sendiri;
+  tidak ada langkah sah → giliran lewat. Timer 20 detik: waktu habis = dadu dilempar dan langkah bawaan dijalankan.
+- Aturan bawaan (semua bisa diubah): keluar kandang hanya dengan **6**; dapat 6 → lempar lagi; **tiga kali 6** berturut-turut → giliran
+  hangus; **petak aman** = petak start (▶) dan bintang (⭐, 8 petak setelah start); masuk rumah **harus pas**; makan bidak lawan →
+  lempar lagi; bidak masuk rumah → lempar lagi.
+- **Makan**: mendarat di petak yang tidak aman dan berisi bidak lawan → semua bidak lawan di petak itu pulang ke kandang. Bidak
+  sendiri boleh menumpuk.
+- 2–4 bidak per pemain (bawaan 4). Bawaannya game selesai begitu ada juara 1 dan sisanya diurutkan dari kemajuan bidak (opsi: lanjut
+  sampai semua selesai). Opsi **dadu dilempar otomatis** (preset **Kilat**); preset **Santai** mematikan aturan pas dan tiga kali 6.
+- Template bot: **Pemburu** (makan > keluar kandang > petak aman > bidak terdepan), **Aman** (menjauhi bidak lawan di belakang),
+  **Pelari** (majukan bidak terdepan).
+
+**Ular Tangga**
+- Papan 10×10 dengan 8 ular + 8 tangga **acak tiap game** dari seed (opsi papan tetap). Ujung ular/tangga tidak pernah di petak 1
+  atau 100, tidak berantai, dan selalu beda baris.
+- Lempar dadu, bidak jalan otomatis. Yang pertama sampai **petak 100** menang (bawaan harus pas; kalau lebih, bidak diam). Opsi dapat
+  6 lempar lagi.
+
+## 39. Coret Berantai
+
+Gaya *Gartic Phone*, 4–12 pemain, khusus manusia: telepon berantai pakai gambar.
+
+- **Langkah 1** semua menulis kalimat (40 detik). Lalu bergantian: **menggambar** kalimat orang lain (90 detik), **menebak** isi gambar
+  orang lain (40 detik), menggambar lagi, dan seterusnya. Jumlah langkah bawaan = jumlah pemain (bisa setengah atau angka tetap);
+  waktu tiap jenis langkah bisa diatur. Rotasi diatur supaya kamu tidak pernah mendapat rantaimu sendiri.
+- Waktu habis → tulisan/coretan yang sedang di layar terkirim apa adanya. Kalimat awal kosong → diganti kalimat acak dari bank;
+  tebakan kosong → "(tidak menebak)".
+- Akhir: **album** per rantai. Tiap pemain memberi **❤️** ke maksimal 3 hasil milik orang lain (bisa diatur). Jumlah ❤️ yang diterima =
+  skor dan masuk klasemen sesi.
+- **Kanvas**: 14 warna, 3 ketebalan, penghapus, **ember isi**, undo (juga Ctrl+Z), hapus semua. Bisa digambar dengan jari di HP.
+
+## 40. Tebak Coretan
+
+Gaya *skribbl.io*, 2–12 pemain, khusus manusia. Bedanya dengan Tebak Gambar: di sini ada orang yang benar-benar menggambar.
+
+- Tiap giliran satu **penggambar** memilih 1 dari 3 kata (15 detik; waktu habis = kata pertama), lalu menggambar selama 80 detik.
+  Yang lain mengetik tebakan sebanyak-banyaknya.
+- Panjang kata (dan spasi) terlihat sejak awal. **Huruf petunjuk**: satu huruf terbuka di 50% waktu dan satu lagi di 75% (bisa dimatikan).
+- Tebakan **salah terlihat semua**; tebakan **hampir benar** (beda 1 huruf, kata ≥ 4 huruf) hanya memberi tanda "hampir!" ke penebaknya;
+  tebakan **benar** tidak ditampilkan isinya, hanya "Budi menebak!". Yang sudah benar ikut melihat katanya.
+- **Poin**: penebak benar mendapat `50 + 250 × sisa waktu / total waktu`; penggambar +40 untuk tiap penebak yang benar. Semua sudah
+  benar → giliran selesai lebih awal. Kata diperlihatkan 5 detik di akhir giliran.
+- Tiap pemain jadi penggambar **2 kali** (1–3). Bank ±470 kata benda/kerja yang mudah digambar + **kata kustom** host (satu per baris;
+  opsi hanya kata kustom). Kanvasnya sama dengan Coret Berantai. Galeri semua gambar muncul di hasil akhir.
+- Game berdetak (0,3 detik per langkah, server yang menghitung waktu), jadi gambar tampil hampir langsung di layar penebak.
 
 ---
 

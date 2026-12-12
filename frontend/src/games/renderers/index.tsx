@@ -29,7 +29,12 @@ import { RBlok } from './blok';
 import { RSaham } from './saham';
 import { RRempah } from './rempah';
 import { RDiplomasi } from './diplomasi';
+import { RRasaWaktu } from './rasawaktu';
 import { RUndercover } from './undercover';
+import { RNekat7 } from './nekat7';
+import { RLudo } from './ludo';
+import { RCoret } from './coret';
+import { RTebakCoretan } from './tebakcoretan';
 
 export type { RenderProps } from './common';
 
@@ -92,6 +97,11 @@ const RENDERERS: Record<string, ComponentType<RenderProps>> = {
   saham: RSaham,
   rempah: RRempah,
   diplomasi: RDiplomasi,
+  rasawaktu: RRasaWaktu,
+  nekat7: RNekat7,
+  ludo: RLudo,
+  coret: RCoret,
+  tebakcoretan: RTebakCoretan,
 };
 
 export function rendererFor(gid: string): ComponentType<RenderProps> {
@@ -102,6 +112,7 @@ const fmtN = (n: number) => (Number.isFinite(n) ? n.toLocaleString('id-ID', { ma
 
 const KATA: Record<string, string> = {
   tutup: 'tutup lapak', datang: 'datang', rumah: 'di rumah', pasar: '🎡 Pasar Malam', konser: '🎤 Konser', bazar: '🍢 Bazar Kuliner', batu: '✊ BATU', gunting: '✌️ GUNTING', kertas: '✋ KERTAS',
+  ambil: '🎴 ambil', berhenti: '✋ berhenti', lempar: '🎲 lempar dadu',
   diam: 'diam', atas: 'jalan ↑', bawah: 'jalan ↓', kiri: 'jalan ←', kanan: 'jalan →',
 };
 
@@ -131,10 +142,18 @@ export function describeAction(a: any): string {
     if ('pagar' in a) return `pagar ${a.pagar[2] === 'h' ? 'mendatar' : 'tegak'}`;
     if ('wakil' in a) return 'calon wakil dipilih';
     if ('sasaran' in a) return 'sasaran dipilih';
+    if ('gambar' in a) return 'gambar dikirim';
+    if ('ops_dari' in a) return 'coretan';
+    if ('suka' in a) return `${(a.suka ?? []).length} ❤️ dikirim`;
+    if ('gerak' in a) return `jalankan bidak ${Number(a.gerak) + 1}`;
     if ('keping' in a) return `keping ${a.keping} dipasang`;
     if ('petak' in a) return `petak ${Array.isArray(a.petak) ? `${a.petak[1] + 1}${'ABCDEFGHI'[a.petak[0]]}` : a.petak}`;
     if ('beli' in a) return Object.keys(a.beli ?? {}).length ? 'beli saham' : 'tidak membeli';
     if ('jual' in a) return `jual ${a.jual}, tukar ${a.tukar}`;
+    if ('stop' in a && Object.keys(a).length === 1) return a.stop == null ? 'menyerah' : `berhenti di ${fmtN(a.stop / 1000)} dtk`;
+    if (a.mulai === true && Object.keys(a).length === 1) return 'mulai menghitung';
+    if ('rekam' in a && Object.keys(a).length === 1) return a.rekam == null ? 'rekaman acak' : `rekaman ${fmtN(a.rekam / 1000)} dtk`;
+    if ('target' in a && Object.keys(a).length === 1) return a.target == null ? 'target diacak' : `target ${fmtN(a.target > 100 ? a.target / 1000 : a.target)} dtk`;
     if ('perintah' in a) {
       const n = Array.isArray(a.perintah) ? a.perintah.length : Object.keys(a.perintah ?? {}).length;
       return n ? `${n} perintah dikirim` : 'semua unit bertahan';
@@ -370,6 +389,43 @@ export function describeEvent(e: any): string | null {
     case 'sg_akhir': return `🏁 Saham Gorengan selesai: ${Object.entries(e.uang ?? {}).map(([n, x]) => `${n} Rp${Number(x).toLocaleString('id-ID')}`).join(', ')}`;
     case 'pr_info': return `🏝️ ${e.teks}`;
     case 'pr_menang': return `🏆 ${e.pemain} menang Pulau Rempah`;
+    case 'rw_ronde': return `⏱️ ${e.label}: terbaik ${e.terbaik}${e.tim ? ` (Tim ${e.tim})` : ''}${e.selisih != null ? ` ±${fmtN(e.selisih / 1000)} dtk` : ''}${e.seri ? ' · seri' : ''}`;
+    case 'rw_laga': return `⚔️ ${e.pemenang} menang ${e.skor?.[0]}–${e.skor?.[1]} atas ${e.kalah}`;
+    case 'rw_bye': return `🛋️ ${e.pemain} bye di babak ${e.babak} (+1)`;
+    case 'rw_target': return `🎯 ${e.pemain} ${e.acak ? 'mengacak' : 'menentukan'} target ${fmtN(e.target / 1000)} detik`;
+    case 'rw_akhir': return `🏆 ${e.pemenang} menang Rasa Waktu`;
+    case 'n7_mulai': return `🎴 Ronde ${e.ronde} dimulai (pembagi ${e.pembagi})`;
+    case 'n7_kartu': return null;
+    case 'n7_berhenti': return null;
+    case 'n7_hangus': return `💥 ${e.nama} dapat ${e.kartu} kembar: hangus!`;
+    case 'n7_nyawa': return `💚 ${e.nama} selamat dari ${e.kartu} kembar berkat Nyawa Kedua`;
+    case 'n7_tujuh': return `🌟 ${e.nama} mengumpulkan 7 angka berbeda (+${e.bonus})! Ronde selesai`;
+    case 'n7_aksi': return `${({ beku: '🧊 Beku', tiga: '🃏 Ambil Tiga', nyawa: '💚 Nyawa Kedua' } as Record<string, string>)[e.kartu] ?? e.kartu}: ${e.dari} → ${e.ke}${e.otomatis ? ' (otomatis)' : ''}`;
+    case 'n7_buang': return `🗑️ Kartu ${e.kartu} milik ${e.nama} dibuang (tidak ada sasaran)`;
+    case 'n7_kocok': return `🔀 Dek habis: ${e.jumlah} kartu buangan dikocok jadi dek baru`;
+    case 'n7_habis': return `🂠 Kartu habis, ${e.nama} terpaksa berhenti`;
+    case 'n7_ronde': return `🎴 Ronde ${e.ronde}: ${Object.entries(e.poin ?? {}).sort((x: any, y: any) => y[1] - x[1]).map(([n, x]) => `${n} +${x}${e.status?.[n] === 'hangus' ? '💥' : e.status?.[n] === 'tujuh' ? '🌟' : ''}`).join(', ')}`;
+    case 'n7_akhir': return `🏆 ${e.pemenang} menang Nekat 7`;
+    case 'ld_lempar': return null;
+    case 'ld_gerak': return e.keluar ? `🎲 ${e.nama} mengeluarkan bidak ${e.bidak + 1}` : null;
+    case 'ld_makan': return `💥 ${e.nama} memakan bidak ${(e.korban ?? []).join(', ')}!`;
+    case 'ld_rumah': return `🏠 Bidak ${e.bidak + 1} milik ${e.nama} sampai rumah`;
+    case 'ld_juara': return `🏆 ${e.nama} selesai di peringkat ${e.peringkat}`;
+    case 'ld_tiga_enam': return `🎲 ${e.nama} dapat 6 tiga kali berturut-turut: giliran hangus`;
+    case 'ld_lewat': return `⏭️ ${e.nama} (dadu ${e.dadu}) tidak bisa jalan`;
+    case 'ld_akhir': return `🏁 ${e.pemenang} menang!`;
+    case 'ul_jalan': return null;
+    case 'ul_tangga': return `🪜 ${e.nama} naik tangga ${e.dari} → ${e.ke}`;
+    case 'ul_ular': return `🐍 ${e.nama} dimakan ular ${e.dari} → ${e.ke}`;
+    case 'ul_mantul': return `↩️ ${e.nama} butuh angka pas untuk ke 100 (dadu ${e.dadu})`;
+    case 'cb_langkah': return `🔁 Langkah ${e.langkah + 1}/${e.total}: ${({ gambar: 'saatnya menggambar', tebak: 'saatnya menebak' } as Record<string, string>)[e.tugas] ?? e.tugas}`;
+    case 'cb_album': return `📖 Semua rantai selesai: album dibuka, beri ❤️!`;
+    case 'cb_suka': return `❤️ Hasil: ${Object.entries(e.hasil ?? {}).sort((x: any, y: any) => y[1] - x[1]).map(([n, x]) => `${n} ${x}`).join(', ')}`;
+    case 'tc_giliran': return `✏️ Giliran ${e.ke}/${e.total}: ${e.penggambar} menggambar`;
+    case 'tc_gambar': return null;
+    case 'tc_benar': return `🎉 ${e.nama} menebak! (+${e.poin})`;
+    case 'tc_kata': return `🖍️ Katanya “${e.kata}” (${e.benar}/${e.dari} menebak)`;
+    case 'tc_selesai': return '🏁 Semua giliran selesai';
     case 'dp_hasil': return `🗺️ Hasil ${e.label}${e.terusir?.length ? ` · terusir: ${e.terusir.join(', ')}` : ''}`;
     case 'dp_akhir': return `🏆 ${(e.pemenang ?? []).join(' & ')} menang Diplomasi Nusantara (${e.sebab})`;
     case 'kd_info': return `👑 ${e.teks}`;

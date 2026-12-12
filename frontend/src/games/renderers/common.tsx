@@ -23,6 +23,8 @@ export interface RenderProps {
   tunggu?: number;
   /** kode room (untuk foto unggahan host); kosong di replay yang tidak terikat room */
   kode?: string;
+  /** sedang jeda lihat hasil ronde (aksi ditolak server sampai jeda selesai) */
+  jeda?: boolean;
 }
 
 export interface ScoreRow {

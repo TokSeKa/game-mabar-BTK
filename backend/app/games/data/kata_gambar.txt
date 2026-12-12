@@ -1,0 +1,468 @@
+air
+air mancur
+air terjun
+akuarium
+alien
+alis
+ambulans
+amplop
+anggur
+angin
+angkat besi
+angsa
+anjing
+apel
+api
+astronot
+atap
+awan
+ayam
+ayunan
+babi
+badak
+badut
+bajaj
+bajak laut
+baju
+bakso
+balap karung
+balon
+balon udara
+bambu
+bandara
+banjir
+bantal
+baterai
+bawang
+bebek
+becak
+bendungan
+benteng
+berbisik
+berdoa
+berenang
+berfoto
+berkebun
+berlari
+berlian
+bermimpi
+bersepeda
+bersin
+berteriak
+beruang
+besi
+bintang
+biola
+blender
+bola
+bola basket
+bom
+boneka
+brokoli
+buaya
+buku
+bulan
+buldoser
+bulu tangkis
+bunga
+bunglon
+burger
+burung
+burung hantu
+bus
+cabai
+candi
+catur
+celana
+cermin
+cicak
+cincin
+cokelat
+cumi-cumi
+dadu
+danau
+dasi
+daun
+dinamit
+dinosaurus
+dokter
+domba
+dompet
+donat
+drum
+durian
+elang
+emas
+ember
+es batu
+es krim
+es teh
+gajah
+garpu
+gasing
+gawang
+gayung
+gedung
+gelas
+gembok
+gempa
+gereja
+gergaji
+gerobak
+gigi
+gitar
+golf
+goreng
+gorengan
+gua
+gubuk
+gunting
+gunung
+gunung berapi
+gunung es
+gurita
+guru
+gurun
+hamburger
+handuk
+hantu
+harimau
+harta karun
+helikopter
+hidung
+hiu
+hujan
+hutan
+igloo
+ikan
+istana
+jagung
+jaket
+jalan
+jam pasir
+jam tangan
+jam weker
+jamur
+jantung
+jari
+jaring
+jembatan
+jendela
+jenggot
+jerapah
+jeruk
+jungkat-jungkit
+jus
+kacamata
+kacang
+kado
+kakatua
+kaki
+kaktus
+kalender
+kalkun
+kalung
+kambing
+kamera
+kanguru
+kapal
+kapal selam
+karate
+karpet
+kartu
+kastil
+kasur
+katak
+kaus kaki
+kayu
+keju
+kelapa
+kelapa muda
+kelapa sawit
+keledai
+kelelawar
+kelereng
+kelinci
+kembang api
+kentang
+kepiting
+kerbau
+kereta
+kereta kuda
+kertas
+kerupuk
+ketupat
+kincir air
+kincir angin
+kipas angin
+koala
+koin
+kok
+koki
+kolam ikan
+kolam renang
+komet
+kompas
+kompor
+komputer
+kopi
+kopi susu
+koran
+korek api
+kucing
+kuda
+kue
+kulkas
+kumis
+kunci
+kupu-kupu
+kura-kura
+kurcaci
+kursi
+kutub utara
+laba-laba
+lalat
+lampu
+landak
+laptop
+laut
+layang-layang
+lebah
+lemari
+lentera
+lift
+lilin
+lompat tinggi
+lonceng
+lontong
+lumba-lumba
+magnet
+mahkota
+majalah
+makan
+malaikat
+mangga
+mangkuk
+manusia salju
+martabak
+masjid
+mata
+matahari
+medali
+meja
+melompat
+memanah
+memancing
+memasak
+membaca
+memeluk
+menangis
+menara
+menari
+mencuci
+mendaki
+menelepon
+menembak
+menendang
+mengepel
+mengetik
+menggambar
+mengintip
+menguap
+menjahit
+menulis
+menyanyi
+menyapu
+merak
+mercusuar
+meriam
+meteor
+mi ayam
+mikrofon
+mikroskop
+minum
+mobil
+mobil polisi
+montir
+monyet
+motor
+mulut
+naga
+nanas
+nasi
+nelayan
+ninja
+nyamuk
+obeng
+obor
+otak
+oven
+pagar
+paku
+palu
+panah
+panci
+panda
+pangeran
+panjat pinang
+panjat tebing
+pantai
+papan catur
+parasut
+pasir
+pasta gigi
+paus
+payung
+pedang
+pelabuhan
+pelangi
+peluit
+pelukis
+pemadam kebakaran
+penari
+penggaris
+penghapus
+penguin
+pensil
+penyanyi
+penyihir
+pepaya
+perahu
+perawat
+peri
+perisai
+permen
+perosotan
+pesawat
+pesulap
+peta
+petani
+petir
+piala
+piano
+pilot
+pintu
+piring
+pisang
+pisang goreng
+pisau
+pizza
+planet
+pohon
+polisi
+popcorn
+pot bunga
+pulau
+pulpen
+putri
+radio
+raja
+raket
+raksasa
+rambut
+rambutan
+rantai
+ratu
+rel
+robot
+rok
+roket
+roti
+roti bakar
+rubah
+rumah
+rumput
+rusa
+sabun
+salju
+sambal
+sandal
+sangkar
+sapi
+sapu
+sarung tangan
+sate
+satelit
+sekolah
+selancar
+selimut
+semangka
+semut
+senam
+sendok
+senter
+sepak bola
+sepatu
+sepatu roda
+sepeda
+serigala
+seruling
+sikat gigi
+singa
+siput
+sisir
+skateboard
+ski
+sofa
+sosis
+spageti
+stasiun
+stroberi
+sumur
+sungai
+sup
+superhero
+surat
+susu
+tahu
+tali
+taman
+tanah
+tangan
+tangga
+tarik tambang
+tas
+teh
+teko
+telepon
+teleskop
+televisi
+telinga
+telur
+tempe
+tenda
+tenis
+tentara
+terbang
+termos
+terompet
+terompet tahun baru
+terong
+tertawa
+tidur
+tikus
+timun
+tinju
+tirai
+tomat
+tombak
+topan
+topi
+tornado
+traktor
+truk
+tukang kayu
+tulang
+uang
+udang
+ular
+unicorn
+unta
+vampir
+vas
+voli
+wajan
+wortel
+yoyo
+zebra
+zombi

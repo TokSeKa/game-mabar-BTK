@@ -14,6 +14,8 @@ LOGDIR="$ROOT/.lokal"
 mkdir -p "$LOGDIR"
 
 butuh() { command -v "$1" >/dev/null 2>&1; }
+# shellcheck source=scripts/kirim-discord.sh
+source scripts/kirim-discord.sh
 
 if ! butuh python3; then echo "Python 3 belum terpasang: https://www.python.org/downloads/" >&2; exit 1; fi
 
@@ -92,6 +94,7 @@ if [ -z "$url" ]; then
   echo "Link tunnel belum muncul. Lihat $LOGDIR/tunnel.log" >&2
   echo "Game tetap bisa dibuka di laptop ini: http://127.0.0.1:${PORT}" >&2
 else
+  kirim_discord "$url"
   cat <<MSG
 
   Game siap!  Buka dan bagikan link ini ke teman-temanmu:

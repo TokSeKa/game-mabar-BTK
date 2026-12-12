@@ -35,6 +35,15 @@ class RoomError(Exception):
         self.kode = kode    # kode mesin untuk klien, misalnya "nama_dipakai" atau "telat"
 
 
+def waktu_bawaan(game: Game, waktu: Any = None) -> int:
+    """Waktu manusia per langkah: nilai yang diminta (kalau angka), atau bawaan game. Dibatasi 3–300 detik."""
+    try:
+        w = float(waktu) if waktu not in (None, "") else float(game.timer)
+    except (TypeError, ValueError):
+        w = float(game.timer)
+    return int(min(max(w or game.timer, 3), 300))
+
+
 def clean_name(raw: Any) -> str:
     name = " ".join(str(raw or "").split())
     if not name or not NAME_RE.match(name):
@@ -120,6 +129,7 @@ class GameRoom:
         self.kemudi: dict[int, list[Any]] = {}  # game real-time: antrean perintah manusia untuk detak berikutnya
         self.foto: dict[str, tuple[str, bytes]] = {}   # foto yang diunggah host (misalnya untuk Tebak Gambar)
         self.deleted = False                    # room sudah dihapus (host atau bersih-bersih otomatis)
+        self.usulan: dict[str, str] = {}        # member_id → id game yang diusulkan untuk dimainkan berikutnya
 
     # ------------------------------------------------------------ util
     def _id(self) -> str:
@@ -156,6 +166,8 @@ class GameRoom:
             "kursi": [s.public(self.members) for s in self.seats],
             "penonton": [m.name for m in self.members.values() if m.online and self.view_seat(m.id) is None],
             "anggota": [{"id": m.id, "name": m.name, "online": m.online} for m in self.members.values()],
+            "usulan": [{"id": mid, "nama": self.members[mid].name, "game": gid}
+                       for mid, gid in self.usulan.items() if mid in self.members],
         }
 
     async def _send(self, m: Member, msg: dict[str, Any]) -> None:
@@ -315,6 +327,67 @@ class GameRoom:
                 self.penonton_semua = bool(penonton_semua)
         except (TypeError, ValueError):
             raise RoomError("Angka waktu tidak valid.") from None
+
+    # ------------------------------------------------------------ ganti game
+    def usul_game(self, m: Member, game_id: Any) -> Game:
+        """Pemain mengusulkan game berikutnya. Satu usulan per orang (usul baru menggantikan yang lama)."""
+        if m.id == self.host_id:
+            raise RoomError("Host langsung pakai Ganti game.")
+        g = GAMES.get(str(game_id or ""))
+        if g is None:
+            raise RoomError("Game tidak dikenal.")
+        if g.id == self.game.id:
+            raise RoomError(f"{g.nama} sedang dipakai di room ini.")
+        self.usulan[m.id] = g.id
+        return g
+
+    def batal_usul(self, m: Member) -> None:
+        self.usulan.pop(m.id, None)
+
+    def ganti_game(self, m: Member, game_id: Any) -> dict[str, Any]:
+        """Host mengganti game di room yang sama (di lobby atau setelah match selesai). Link, anggota, penonton,
+        pengaturan room, dan klasemen sesi tetap; aturan & waktu kembali ke bawaan game baru. Kursi bot dihapus
+        (kodenya khusus satu game), kursi pemain yang dijadikan bot kembali manusia, dan kursi yang melebihi batas
+        pemain game baru dilepas mulai dari yang terakhir duduk (pemiliknya jadi penonton)."""
+        if m.id != self.host_id:
+            raise RoomError("Hanya host yang bisa mengganti game.")
+        self._need_lobby()
+        g = GAMES.get(str(game_id or ""))
+        if g is None:
+            raise RoomError("Game tidak dikenal.")
+        if g.id == self.game.id:
+            raise RoomError(f"Room ini sudah memakai {g.nama}.")
+        bot_dihapus = [s.name for s in self.seats if s.kind == "bot" and not s.self_seat]
+        self.seats = [s for s in self.seats if not (s.kind == "bot" and not s.self_seat)]
+        jadi_manusia = []
+        for s in self.seats:
+            if s.kind == "bot":
+                s.kind, s.code, s.label, s.bot = "manusia", None, "Manusia", None
+                jadi_manusia.append(s.name)
+            s.bot = None
+        dilepas = []
+        while len(self.seats) > g.max_pemain:
+            s = self.seats.pop()
+            dilepas.append(s.name)
+            if s.self_seat and s.owner in self.members:
+                self.members[s.owner].spectator = True
+        lama = self.game
+        self.game = g
+        self.settings = g.clean_settings({})
+        self.waktu = waktu_bawaan(g)
+        self.jeda_hasil = float(min(max(g.jeda_hasil, 0.0), 30.0))
+        self.mandiri = g.is_mandiri(self.settings)
+        # sisa match lama dibersihkan semua (atribut yang diisi start() dan _finish())
+        self.status, self.state, self.final = "lobby", None, None
+        self.frames, self.recent, self.langkah = [], [], []
+        self.pending, self.actions, self.drafts, self.ready = [], {}, {}, set()
+        self.deadline = self.turn_start = 0.0
+        self.deadlines, self.vers, self.tunggu, self.kemudi = {}, {}, {}, {}
+        self.step, self.paused_at, self.pause_until, self.detak, self.dirty = 0, 0.0, 0.0, 0.0, False
+        self.usulan = {}
+        self.last = time.time()
+        return {"type": "ganti_game", "game": g.id, "nama": g.nama, "lama": lama.nama,
+                "oleh": m.name, "bot_dihapus": bot_dihapus, "jadi_manusia": jadi_manusia, "dilepas": dilepas}
 
     # ------------------------------------------------------------ mulai
     async def start(self, m: Member) -> None:
@@ -610,6 +683,10 @@ class GameRoom:
                 now = time.time()
                 pend = set(g.pending(s))
                 self.pending = sorted(pend)
+                for k in [k for k in self.deadlines if k not in pend]:
+                    # kursi yang sedang tidak perlu beraksi (mis. menonton duel) tidak memegang batas waktu lama:
+                    # saat gilirannya tiba lagi ia mendapat waktu penuh, bukan langsung "waktu habis"
+                    del self.deadlines[k]
                 changed: list[dict[str, Any]] = []
                 for p in self.pending:
                     seat = self.seats[p]
@@ -653,7 +730,10 @@ class GameRoom:
                 self.last = now
                 self.wake.clear()
                 try:
-                    await asyncio.wait_for(self.wake.wait(), timeout=0.05 if any(self.seats[p].kind == "bot" for p in pend) else 0.5)
+                    # tampilan yang belum terkirim (tertahan jeda 0,25 dtk) dikirim secepatnya, supaya penonton melihat
+                    # perubahan status pemain lain tanpa terlambat setengah detik
+                    await asyncio.wait_for(self.wake.wait(), timeout=0.05 if any(self.seats[p].kind == "bot" for p in pend)
+                                           else (0.27 if self.dirty else 0.5))
                 except asyncio.TimeoutError:
                     pass
             await self._push_state([])
@@ -925,7 +1005,7 @@ class GameRoom:
                                                "seed": self.seed, "langkah": self.langkah})
             except Exception:  # noqa: BLE001
                 log.exception("simpan replay gagal")
-        self.final = {"type": "selesai", "result": result, "reveal": reveal, "names": names,
+        self.final = {"type": "selesai", "game": self.game.id, "result": result, "reveal": reveal, "names": names,
                       "kinds": [s.kind for s in self.seats], "ratings": ratings, "replay_id": replay_id,
                       "frames": thin_frames(self.frames, self.game.max_frames)}
         for mem in list(self.members.values()):
@@ -964,10 +1044,10 @@ class ArenaManager:
             if code not in self.rooms:
                 break
         try:
-            w = float(waktu) if waktu not in (None, "") else g.timer
             j = float(jeda) if jeda not in (None, "") else 0.6
         except (TypeError, ValueError):
-            w, j = g.timer, 0.6
+            j = 0.6
+        w = waktu_bawaan(g, waktu)
         try:
             jh = float(jeda_hasil) if jeda_hasil not in (None, "") else None
         except (TypeError, ValueError):

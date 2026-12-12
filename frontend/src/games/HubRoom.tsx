@@ -11,6 +11,7 @@ import {
 } from './hubApi';
 import { describeAction, describeEvent, rendererFor } from './renderers';
 import { Reveal } from './Reveal';
+import { GAME_ART, PilihGame } from './PilihGame';
 import { ActiveRules, SettingsForm, SettingsSummary } from './SettingsForm';
 
 export type HubEntry =
@@ -52,6 +53,8 @@ export function HubRoom({ entry, games, toast, onExit }: Props) {
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [reacts, setReacts] = useState<{ id: number; nama: string; emoji: string; x: number }[]>([]);
   const [notif, setNotif] = useState(alertsEnabled);
+  /** pemilih game yang sedang terbuka di lobby: host mengganti, pemain lain mengusulkan */
+  const [pilih, setPilih] = useState(false);
   const sock = useRef<RoomSocket | null>(null);
   const sess = useRef<HubSession | null>(entry.action === 'kembali' ? entry.session : null);
   /** selisih jam klien − jam server (detik); dari ping/pong dengan koreksi waktu tempuh */
@@ -164,6 +167,24 @@ export function HubRoom({ entry, games, toast, onExit }: Props) {
         case 'siap_lanjut':
           setSiap({ step: stepRef.current, seats: m.siap ?? [] });
           break;
+        case 'ganti_game': {
+          // game room diganti host: semua sisa match lama dibuang supaya renderer & aturan ikut game baru
+          setFinal(null);
+          setShowFinal(false);
+          setStart(null);
+          setUpd(null);
+          setSent(null);
+          setLog([]);
+          setPilih(false);
+          stepRef.current = -1;
+          window.clearTimeout(ackTimer.current);
+          const extra = [
+            m.bot_dihapus?.length ? `${m.bot_dihapus.length} bot dihapus` : '',
+            m.dilepas?.length ? `${m.dilepas.join(', ')} jadi penonton` : '',
+          ].filter(Boolean).join(' · ');
+          toastRef.current(`🔄 ${m.oleh} mengganti game ke ${m.nama}${extra ? ` (${extra})` : ''}`);
+          break;
+        }
         case 'jeda_host':
           toastRef.current(m.dijeda ? `⏸ Match dijeda oleh ${m.oleh}` : `▶ Match dilanjutkan oleh ${m.oleh}`);
           break;
@@ -357,7 +378,8 @@ export function HubRoom({ entry, games, toast, onExit }: Props) {
         </div>
       </div>
 
-      {phase === 'lobby' && <Lobby lobby={lobby} meta={meta} me={me} send={send} uploadFoto={uploadFoto} />}
+      {phase === 'lobby' && <Lobby key={lobby.game} lobby={lobby} meta={meta} me={me} send={send} uploadFoto={uploadFoto} games={games}
+        pilih={pilih} setPilih={setPilih} />}
       {phase === 'main' && (
         <Live lobby={lobby} meta={meta} me={me} start={start} upd={upd} log={log} actedStep={actedStep} done={done} offset={offset.current}
           conn={status} siap={siap} sent={sent} notif={notif} act={act} draft={draft}
@@ -365,7 +387,8 @@ export function HubRoom({ entry, games, toast, onExit }: Props) {
           ubah={() => upd && send({ type: 'batal', step: tagOf(upd) })}
           pause={() => send({ type: 'jeda_host' })} />
       )}
-      {phase === 'hasil' && final && <Results final={final} meta={meta} lobby={lobby} me={me} onBack={() => setShowFinal(false)} />}
+      {phase === 'hasil' && final && <Results final={final} meta={games[final.game ?? ''] ?? meta} lobby={lobby} me={me} onBack={() => setShowFinal(false)}
+        onGanti={lobby.status !== 'main' ? () => { setShowFinal(false); setPilih(true); } : undefined} />}
 
       <div className="react-layer" aria-live="polite">
         {reacts.map((r) => <div key={r.id} className="react-float" style={{ left: `${r.x}%` }}><span>{r.emoji}</span><small>{r.nama}</small></div>)}
@@ -415,8 +438,77 @@ function SesiTable({ rows, isHost, onReset }: { rows: SesiRow[]; isHost: boolean
   );
 }
 
-function Lobby({ lobby, meta, me, send, uploadFoto }: {
+function GantiGame({ lobby, meta, me, send, games, pilih, setPilih }: {
+  lobby: LobbyMsg; meta: GameMeta; me: string | null; send: (m: object) => void; games: Record<string, GameMeta>;
+  pilih: boolean; setPilih: (b: boolean) => void;
+}) {
+  const isHost = lobby.host_id === me;
+  const usulan = lobby.usulan ?? [];
+  const milikku = usulan.find((u) => u.id === me);
+  const botLain = lobby.kursi.filter((k) => k.kind === 'bot' && !k.self).length;
+  const daftar = useMemo(() => Object.values(games), [games]);
+  const pakai = (gid: string) => {
+    const g = games[gid];
+    if (!g) return;
+    const kursiBot = lobby.kursi.filter((k) => k.kind === 'bot' && !k.self);
+    const kursiSendiriBot = lobby.kursi.filter((k) => k.kind === 'bot' && k.self);
+    const sisa = lobby.kursi.filter((k) => !(k.kind === 'bot' && !k.self));
+    const lepas = sisa.slice(g.max_pemain).map((k) => k.name).reverse();
+    const pesan = [
+      kursiBot.length ? `• ${kursiBot.length} kursi bot dihapus (${kursiBot.map((k) => k.name).join(', ')}).` : '',
+      kursiSendiriBot.length ? `• Kursi ${kursiSendiriBot.map((k) => k.name).join(', ')} kembali dimainkan manusia.` : '',
+      lepas.length ? `• ${g.nama} maksimal ${g.max_pemain} pemain: ${lepas.join(', ')} jadi penonton.` : '',
+    ].filter(Boolean);
+    if (pesan.length && !window.confirm(`Ganti game ke ${g.nama}?\n\n${pesan.join('\n')}`)) return;
+    send({ type: 'ganti_game', game: gid });
+  };
+  return (
+    <>
+      <div className="panel ganti-box">
+        <div className="row">
+          <span className="gb-now"><span aria-hidden="true">{GAME_ART[meta.id] ?? '🎲'}</span> <b>{meta.nama}</b></span>
+          <span className="spacer" />
+          {isHost ? (
+            <button type="button" className="btn small" onClick={() => setPilih(!pilih)} aria-expanded={pilih}>🔄 Ganti game</button>
+          ) : (
+            <button type="button" className="btn small" onClick={() => setPilih(!pilih)} aria-expanded={pilih}>💡 Usul game</button>
+          )}
+        </div>
+        {usulan.length > 0 && (
+          <ul className="usulan-list">
+            {usulan.map((u) => (
+              <li key={u.id}>
+                <span>{u.nama} → <span aria-hidden="true">{GAME_ART[u.game] ?? '🎲'}</span> <b>{games[u.game]?.nama ?? u.game}</b></span>
+                {isHost && <button type="button" className="btn small primary" onClick={() => pakai(u.game)}>Pakai</button>}
+                {u.id === me && <button type="button" className="btn small" onClick={() => send({ type: 'batal_usul' })}>Batal</button>}
+              </li>
+            ))}
+          </ul>
+        )}
+        {!isHost && !milikku && usulan.length === 0 && <p className="hint">Mau main game lain setelah ini? Usulkan ke host.</p>}
+        {isHost && usulan.length === 0 && <p className="hint">Satu link untuk semalaman: setelah match selesai, ganti game di room ini. Klasemen sesi tetap berjalan.</p>}
+      </div>
+      {pilih && (
+        <PilihGame games={daftar} sekarang={lobby.game} kursi={lobby.kursi.length} bot={isHost ? botLain : 0}
+          judul={isHost ? 'Ganti game' : 'Usul game ke host'}
+          tombol={isHost ? 'Room kembali ke lobby dengan aturan bawaan game baru. Link, kursi, penonton, dan klasemen sesi tetap.'
+            : 'Host melihat usulanmu dan memutuskan. Usulan baru menggantikan yang lama.'}
+          onPilih={(g) => {
+            if (isHost) pakai(g.id);
+            else {
+              send({ type: 'usul_game', game: g.id });
+              setPilih(false);
+            }
+          }}
+          onTutup={() => setPilih(false)} />
+      )}
+    </>
+  );
+}
+
+function Lobby({ lobby, meta, me, send, uploadFoto, games, pilih, setPilih }: {
   lobby: LobbyMsg; meta: GameMeta; me: string | null; send: (m: object) => void; uploadFoto: (data: string) => Promise<string>;
+  games: Record<string, GameMeta>; pilih: boolean; setPilih: (b: boolean) => void;
 }) {
   const isHost = lobby.host_id === me;
   const mySeat = lobby.kursi.find((k) => k.owner === me && k.self) ?? null;
@@ -451,9 +543,20 @@ function Lobby({ lobby, meta, me, send, uploadFoto }: {
     for (let n = 1; n < 99; n++) if (!used.has(`bot ${n}`)) return `Bot ${n}`;
     return 'Bot';
   };
+  /** Nama template yang belum dipakai di room (template sama boleh ditambah berkali-kali: "Nekat", "Nekat 2", …). */
+  const namaUnik = (dasar: string) => {
+    const used = new Set(lobby.kursi.map((k) => k.name.toLowerCase()));
+    const d = dasar.slice(0, 16);
+    if (!used.has(d.toLowerCase())) return d;
+    for (let n = 2; n < 99; n++) {
+      const x = `${dasar.slice(0, 13)} ${n}`;
+      if (!used.has(x.toLowerCase())) return x;
+    }
+    return nextBotName();
+  };
   const addBot = () => {
     const t = meta.templates.find((x) => x.id === tpl);
-    send({ type: 'tambah_bot', nama: botName.trim() || (t ? t.nama.slice(0, 16) : nextBotName()), kode: t ? t.kode : code, label: t ? t.nama : 'Kode sendiri' });
+    send({ type: 'tambah_bot', nama: botName.trim() || (t ? namaUnik(t.nama) : nextBotName()), kode: t ? t.kode : code, label: t ? t.nama : 'Kode sendiri' });
     setBotName('');
   };
 
@@ -567,6 +670,7 @@ function Lobby({ lobby, meta, me, send, uploadFoto }: {
       </div>
 
       <div className="lobby-main">
+        <GantiGame lobby={lobby} meta={meta} me={me} send={send} games={games} pilih={pilih} setPilih={setPilih} />
         <div className="panel start-box">
           {isHost ? (
             <>
@@ -683,7 +787,10 @@ function Live({ lobby, meta, me, start, upd, log, actedStep, done, offset, act, 
   const timeUp = humanTimer && remaining <= 0 && !paused;
   // game real-time (detak): perintah boleh dikirim berkali-kali dalam satu langkah (server mengantre)
   const canAct = !!upd && upd.my_turn && mine && (actedStep !== upd.step || !!upd.detak) && online && !paused && !timeUp;
-  useTurnAlert(canAct && upd ? `${upd.step}:${upd.versi ?? ''}` : null, remaining, notif);
+  // kunci giliran: game boleh memberi `kunci_giliran` di view supaya bunyi "giliranmu" hanya muncul saat tugas baru
+  // (bukan setiap ada pemain lain beraksi); game tebak waktu (sembunyi_timer) juga tanpa peringatan "5 detik lagi"
+  const kunciView = upd && typeof upd.view?.kunci_giliran === 'string' ? (upd.view.kunci_giliran as string) : null;
+  useTurnAlert(canAct && upd ? kunciView ?? `${upd.step}:${upd.versi ?? ''}` : null, meta.sembunyi_timer ? 0 : remaining, notif);
 
   if (start?.instan) {
     return <div className="panel running-banner"><div className="spinner" /> Semua kursi bot: match sedang dihitung server, sebentar lagi replay muncul…</div>;
@@ -712,9 +819,9 @@ function Live({ lobby, meta, me, start, upd, log, actedStep, done, offset, act, 
       {paused && (
         <div className="conn-banner pause-host" role="status">⏸ Match dijeda host. Waktu berhenti dan pilihan dikunci sampai host melanjutkan.</div>
       )}
-      {(humanTimer || isHost) && (
+      {((humanTimer && !meta.sembunyi_timer) || isHost) && (
         <div className="live-top">
-          {humanTimer ? (
+          {humanTimer && !meta.sembunyi_timer ? (
             <div className={`timer ${remaining < 5 ? 'low' : ''}`} aria-label={`Sisa waktu ${Math.ceil(remaining)} detik`}>
               <i style={{ width: `${Math.min(100, (remaining / Math.max(total, 1)) * 100)}%` }} />
               <span>{paused ? '⏸ ' : ''}{Math.ceil(remaining)} dtk</span>
@@ -758,7 +865,7 @@ function Live({ lobby, meta, me, start, upd, log, actedStep, done, offset, act, 
       )}
       <R view={upd.view} meta={meta} names={names} me={upd.seat} canAct={canAct} acted={acted} replay={false} events={upd.events}
         settings={lobby.settings} pending={upd.pending} act={act} draft={draft}
-        tunggu={upd.tunggu ? Math.max(0, upd.tunggu - (paused ? upd.dijeda_sejak! : serverNow)) : 0} kode={lobby.kode} />
+        tunggu={upd.tunggu ? Math.max(0, upd.tunggu - (paused ? upd.dijeda_sejak! : serverNow)) : 0} kode={lobby.kode} jeda={!!jeda} />
       <div className="live-foot">
         {waiting.length > 0 && <span className="hint">Menunggu: {waiting.join(', ')}</span>}
         <ActiveRules meta={meta} values={lobby.settings} />
@@ -772,7 +879,9 @@ function Live({ lobby, meta, me, start, upd, log, actedStep, done, offset, act, 
 }
 
 /* ================================================================== hasil */
-function Results({ final, meta, lobby, me, onBack }: { final: FinalMsg; meta: GameMeta; lobby: LobbyMsg; me: string | null; onBack: () => void }) {
+function Results({ final, meta, lobby, me, onBack, onGanti }: {
+  final: FinalMsg; meta: GameMeta; lobby: LobbyMsg; me: string | null; onBack: () => void; onGanti?: () => void;
+}) {
   const r = final.result;
   const rows = useMemo(() => r.ranking.map((i, k) => ({
     rank: k + 1, i, name: final.names[i], kind: final.kinds[i], skor: r.skor[i], rating: final.ratings?.[final.names[i]],
@@ -784,6 +893,7 @@ function Results({ final, meta, lobby, me, onBack }: { final: FinalMsg; meta: Ga
         <div className="row">
           <h2>🏆 {final.names[r.pemenang]} menang!</h2>
           <span className="spacer" />
+          {onGanti && lobby.host_id === me && <button type="button" className="btn" onClick={onGanti}>🔄 Ganti game</button>}
           <button type="button" className="btn primary" onClick={onBack}>Kembali ke lobby</button>
         </div>
         <div className="table-wrap">

@@ -24,3 +24,5 @@ File ini dibuat otomatis dari definisi game (`python -m app.games.gen_docs`).
 | Domino (Gaple & Draw) | 2–6 | `def aksi():` | [domino.md](domino.md) |
 | Ular Mabar | 1–8 | `def aksi():` | [ular.md](ular.md) |
 | Robot Tarung | 2–4 | `def aksi():` | [robottarung.md](robottarung.md) |
+| Nekat 7 | 2–12 | `def aksi():` | [nekat7.md](nekat7.md) |
+| Ludo & Ular Tangga | 2–6 | `def aksi():` | [ludo.md](ludo.md) |

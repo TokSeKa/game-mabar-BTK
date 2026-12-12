@@ -57,6 +57,8 @@ export interface GameMeta {
   contoh_kustom?: KartuKustom[];
   /** false: game khusus manusia (tanpa bot) */
   bot?: boolean;
+  /** true: bar sisa waktu room disembunyikan (game tebak waktu: bar itu bisa dipakai sebagai jam) */
+  sembunyi_timer?: boolean;
   /** game real-time: lama satu langkah (ms) */
   detak_ms?: number | null;
   /** Robot Tarung: katalog komponen & contoh rakitan */
@@ -110,6 +112,8 @@ export interface LobbyMsg {
   kursi: SeatInfo[];
   penonton: string[];
   anggota: { id: string; name: string; online: boolean }[];
+  /** usulan game berikutnya dari pemain (host memutuskan lewat Ganti game) */
+  usulan?: { id: string; nama: string; game: string }[];
 }
 
 export interface SesiRow {
@@ -142,6 +146,8 @@ export interface HubLogEntry {
 
 export interface FinalMsg {
   type: 'selesai';
+  /** id game match ini (room bisa ganti game setelahnya) */
+  game?: string;
   result: ResultData;
   reveal: any;
   names: string[];

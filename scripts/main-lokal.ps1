@@ -1,6 +1,7 @@
 # Jalankan Suit Bot Arena di laptop Windows + buka ke internet lewat Cloudflare Quick Tunnel.
 #   scripts\main-lokal.bat          nyalakan & tampilkan link (bisa diklik dua kali)
 #   scripts\main-lokal.bat link     tampilkan link lagi
+#   scripts\main-lokal.bat kirim    kirim link ke Discord lagi (butuh DISCORD_WEBHOOK_URL di .env)
 #   scripts\main-lokal.bat logs     lihat log
 #   scripts\main-lokal.bat stop     matikan
 param([string]$Perintah = "start")
@@ -23,6 +24,43 @@ function Cari-Link {
   return $null
 }
 
+# Baca satu nilai dari .env (KUNCI=nilai). Baris komentar diabaikan.
+function Baca-Env([string]$kunci) {
+  if (-not (Test-Path ".env")) { return $null }
+  foreach ($baris in Get-Content ".env") {
+    $b = $baris.Trim()
+    if ($b.StartsWith("#")) { continue }
+    if ($b.StartsWith("$kunci=")) { return $b.Substring($kunci.Length + 1).Trim().Trim('"').Trim("'") }
+  }
+  return $null
+}
+
+# Kirim link ke channel Discord kalau DISCORD_WEBHOOK_URL diisi di .env (lihat .env.example).
+# $paksa = tetap kirim walau link sama dengan yang terakhir terkirim.
+function Kirim-Discord([string]$url, [bool]$paksa) {
+  $hook = Baca-Env "DISCORD_WEBHOOK_URL"
+  if (-not $hook) { Write-Host "    (Discord: DISCORD_WEBHOOK_URL belum diisi di .env, dilewati)"; return }
+  $terakhir = "data\.link_terkirim"
+  if (-not $paksa -and (Test-Path $terakhir) -and ((Get-Content $terakhir -Raw).Trim() -eq $url)) {
+    Write-Host "    (Discord: link ini sudah pernah dikirim, dilewati. Kirim ulang: scripts\main-lokal.bat kirim)"
+    return
+  }
+  # Emoji dibuat dari kode, karena PowerShell 5.1 salah membaca emoji di file .ps1 tanpa BOM.
+  $hijau = [char]::ConvertFromUtf32(0x1F7E2)
+  $isi = @{ username = "Arena Mabar"; content = "@here $hijau **Arena Mabar online!** $url/#main"; allowed_mentions = @{ parse = @("everyone") } }
+  $json = $isi | ConvertTo-Json -Depth 4
+  try {
+    # Discord butuh TLS 1.2; PowerShell 5.1 kadang belum mengaktifkannya.
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    Invoke-RestMethod -Method Post -Uri $hook -ContentType "application/json; charset=utf-8" -Body ([System.Text.Encoding]::UTF8.GetBytes($json)) -TimeoutSec 10 | Out-Null
+    if (-not (Test-Path "data")) { New-Item -ItemType Directory "data" | Out-Null }
+    Set-Content -Path $terakhir -Value $url -NoNewline
+    Write-Host "    Link terkirim ke Discord."
+  } catch {
+    Write-Host "    Gagal kirim ke Discord (cek DISCORD_WEBHOOK_URL di .env). Game tetap jalan." -ForegroundColor Yellow
+  }
+}
+
 switch ($Perintah) {
   "stop" { Jalankan-Docker "compose $F down"; Write-Host "Game dan tunnel sudah dimatikan."; exit 0 }
   "logs" { cmd /c "docker compose $F logs -f --tail 100"; exit 0 }
@@ -31,8 +69,13 @@ switch ($Perintah) {
     if ($u) { Write-Host $u } else { Write-Host "Link belum ada. Jalankan dulu main-lokal.bat" }
     exit 0
   }
+  "kirim" {
+    $u = Cari-Link
+    if ($u) { Kirim-Discord $u $true } else { Write-Host "Link belum ada. Jalankan dulu main-lokal.bat" }
+    exit 0
+  }
   "start" { }
-  default { Write-Host "Pemakaian: main-lokal.bat [start|link|logs|stop]"; exit 1 }
+  default { Write-Host "Pemakaian: main-lokal.bat [start|link|kirim|logs|stop]"; exit 1 }
 }
 
 Write-Host "==> [1/4] Mengecek Docker..."
@@ -66,6 +109,8 @@ if (-not $url) {
   Write-Host "Game tetap bisa dibuka di laptop ini: http://127.0.0.1:8080"
   exit 1
 }
+
+Kirim-Discord $url $false
 
 Write-Host "==> [4/4] Selesai!"
 Write-Host ""
