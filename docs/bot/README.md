@@ -24,5 +24,23 @@ File ini dibuat otomatis dari definisi game (`python -m app.games.gen_docs`).
 | Domino (Gaple & Draw) | 2–6 | `def aksi():` | [domino.md](domino.md) |
 | Ular Mabar | 1–8 | `def aksi():` | [ular.md](ular.md) |
 | Robot Tarung | 2–4 | `def aksi():` | [robottarung.md](robottarung.md) |
+| Susun (Angka & Kata) | 2–4 | `def aksi():` | [susun.md](susun.md) |
+| Buka Tirai | 2–10 | `def aksi():` | [tirai.md](tirai.md) |
+| Dadu Bohong | 2–8 | `def aksi():` | [dadu.md](dadu.md) |
+| Kudeta | 2–6 | `def aksi():` | [kudeta.md](kudeta.md) |
+| Rebutan Lauk | 2–8 | `def aksi():` | [lauk.md](lauk.md) |
+| Adu Pagar | 2–4 | `def aksi():` | [pagar.md](pagar.md) |
+| Dewan Rahasia | 5–10 | `def aksi():` | [dewan.md](dewan.md) |
+| Blok Wilayah | 2–4 | `def aksi():` | [blok.md](blok.md) |
+| Saham Gorengan | 2–6 | `def aksi():` | [saham.md](saham.md) |
+| Pulau Rempah | 2–4 | `def aksi():` | [rempah.md](rempah.md) |
+| Diplomasi Nusantara | 2–7 | `def aksi():` | [diplomasi.md](diplomasi.md) |
 | Nekat 7 | 2–12 | `def aksi():` | [nekat7.md](nekat7.md) |
 | Ludo & Ular Tangga | 2–6 | `def aksi():` | [ludo.md](ludo.md) |
+| Jinakkan Bom | 2–5 | `def aksi():` | [bom.md](bom.md) |
+| Kartu Remi Nusantara | 2–6 | `def aksi():` | [remi.md](remi.md) |
+| Panjat Pinang | 2–4 | `def aksi():` | [pinang.md](pinang.md) |
+| Ubin Keraton | 2–4 | `def aksi():` | [ubin.md](ubin.md) |
+| Congklak | 2 | `def aksi():` | [congklak.md](congklak.md) |
+| Catur | 2 | `def aksi():` | [catur.md](catur.md) |
+| Rel Nusantara | 2–5 | `def aksi():` | [rel.md](rel.md) |

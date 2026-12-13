@@ -15,7 +15,7 @@ class DaduBohong(Game):
     kategori = "giliran"
     min_pemain = 2
     max_pemain = 8
-    bot = False
+    bot = True
     timer = 45
     jeda_pada, jeda_hasil = ("dd_buka",), 5.0
     label_skor = "Peringkat"
@@ -42,6 +42,76 @@ class DaduBohong(Game):
 6. Yang kalah memulai ronde berikutnya. Dadu habis = keluar.
 """
     format_aksi = """`{"tawar": [jumlah, angka]}`, `"bohong"`, atau `"tepat"`."""
+    format_info = """```
+{ "ronde": 2, "giliran": "Ani", "total": 18,                 # total dadu di meja
+  "dadu_saya": [1, 3, 3, 5, 6], "jumlah_saya": 5,
+  "tawaran": [{"pemain": "Budi", "jumlah": 4, "angka": 3}, ...],   # terakhir = tawaran yang berlaku
+  "joker": true, "tepat": true, "jumlah": {"Ani": 5, "Budi": 4, ...}, "hidup": ["Ani", "Budi", ...] }
+```"""
+    lib_docs = [
+        {"nama": "peluang", "jenis": "fungsi", "tanda": "peluang(jumlah, angka)",
+         "ket": "Peluang (0–1) minimal `jumlah` dadu angka `angka` ada di meja, dihitung dari dadumu + dadu tersembunyi (joker ikut)."},
+        {"nama": "peluang_tepat", "jenis": "fungsi", "tanda": "peluang_tepat(jumlah, angka)", "ket": "Peluang jumlahnya pas `jumlah`."},
+        {"nama": "harapan", "jenis": "fungsi", "tanda": "harapan(angka)", "ket": "Perkiraan banyaknya dadu angka itu di meja (dadumu + rata-rata dadu tersembunyi)."},
+        {"nama": "punya", "jenis": "fungsi", "tanda": "punya(angka)", "ket": "Banyaknya dadumu yang terhitung untuk angka itu (joker ikut)."},
+        {"nama": "naik_minimal", "jenis": "fungsi", "tanda": "naik_minimal(angka)",
+         "ket": "Jumlah terkecil yang sah untuk menawar angka itu sekarang, atau None kalau tidak mungkin."},
+        {"nama": "tawaran_terakhir", "jenis": "fungsi", "tanda": "tawaran_terakhir()", "ket": "[jumlah, angka] tawaran yang berlaku, atau None."},
+    ]
+    _UMUM = '''
+def tawaran_terbaik(ambang):
+    terbaik, nilai = None, -1
+    for f in [2, 3, 4, 5, 6, 1]:
+        q = naik_minimal(f)
+        if q is None:
+            continue
+        pel = peluang(q, f)
+        if pel >= ambang and pel > nilai:
+            terbaik, nilai = [q, f], pel
+    return terbaik
+'''
+    templates = [
+        {"id": "peluang", "nama": "Hitung Peluang", "ket": "Tuduh bohong kalau tawaran terakhir peluangnya < 40%; kalau tidak, naikkan dengan tawaran paling mungkin benar.",
+         "kode": _UMUM + '''
+def aksi():
+    t = tawaran_terakhir()
+    if t is not None:
+        if info()["tepat"] and peluang_tepat(t[0], t[1]) > 0.45:
+            return "tepat"
+        if peluang(t[0], t[1]) < 0.4:
+            return "bohong"
+    pilih = tawaran_terbaik(0.5)
+    if pilih is None:
+        return "bohong" if t is not None else {"tawar": [1, 2]}
+    return {"tawar": pilih}
+'''},
+        {"id": "jujur", "nama": "Jujur", "ket": "Menawar angka yang paling banyak ia pegang, sebanyak perkiraan wajar. Menuduh kalau tawaran melebihi perkiraan.",
+         "kode": '''
+def aksi():
+    t = tawaran_terakhir()
+    if t is not None and t[0] > harapan(t[1]) + 0.5:
+        return "bohong"
+    terbaik = 2
+    for f in [3, 4, 5, 6]:
+        if punya(f) > punya(terbaik):
+            terbaik = f
+    q = naik_minimal(terbaik)
+    if q is None or q > harapan(terbaik) + 1:
+        return "bohong" if t is not None else {"tawar": [1, terbaik]}
+    return {"tawar": [q, terbaik]}
+'''},
+        {"id": "gertak", "nama": "Penggertak", "ket": "Berani menaikkan tawaran walau peluangnya tipis; hanya menuduh kalau peluang tawaran < 25%.",
+         "kode": _UMUM + '''
+def aksi():
+    t = tawaran_terakhir()
+    if t is not None and peluang(t[0], t[1]) < 0.25:
+        return "bohong"
+    pilih = tawaran_terbaik(0.3)
+    if pilih is None:
+        return "bohong" if t is not None else {"tawar": [1, 2]}
+    return {"tawar": pilih}
+'''},
+    ]
 
     # ------------------------------------------------------------ setup
     def init(self, cfg, names, seed):
@@ -208,3 +278,54 @@ class DaduBohong(Game):
             ev.append({"jenis": "dd_akhir", "pemenang": n[hidup[0]] if hidup else None})
             return
         self._ronde_baru(s, mulai)
+
+    # ------------------------------------------------------------ bot
+    def bot_library(self, s, p, obs):
+        from math import comb
+        joker = s["cfg"]["joker"]
+        sembunyi = sum(s["jml"]) - s["jml"][p]
+
+        def punya(f):
+            f = as_int(f, "angka")
+            return sum(1 for d in s["lempar"][p] if d == f or (joker and f != 1 and d == 1))
+
+        def _pel(f):
+            return (2 / 6) if (joker and f != 1) else (1 / 6)
+
+        def peluang(q, f):
+            q, f = as_int(q, "jumlah"), as_int(f, "angka")
+            perlu = q - punya(f)
+            if perlu <= 0:
+                return 1.0
+            if perlu > sembunyi:
+                return 0.0
+            x = _pel(f)
+            return round(sum(comb(sembunyi, k) * x ** k * (1 - x) ** (sembunyi - k) for k in range(perlu, sembunyi + 1)), 4)
+
+        def peluang_tepat(q, f):
+            q, f = as_int(q, "jumlah"), as_int(f, "angka")
+            k = q - punya(f)
+            if k < 0 or k > sembunyi:
+                return 0.0
+            x = _pel(f)
+            return round(comb(sembunyi, k) * x ** k * (1 - x) ** (sembunyi - k), 4)
+
+        def harapan(f):
+            f = as_int(f, "angka")
+            return round(punya(f) + sembunyi * _pel(f), 2)
+
+        def naik_minimal(f):
+            f = as_int(f, "angka")
+            for q in range(1, sum(s["jml"]) + 1):
+                if self._boleh(s, q, f) is None:
+                    return q
+            return None
+
+        def tawaran_terakhir():
+            if not s["tawaran"]:
+                return None
+            _, q, f = s["tawaran"][-1]
+            return [q, f]
+
+        return {"punya": punya, "peluang": peluang, "peluang_tepat": peluang_tepat, "harapan": harapan,
+                "naik_minimal": naik_minimal, "tawaran_terakhir": tawaran_terakhir}

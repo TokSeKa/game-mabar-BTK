@@ -79,7 +79,7 @@ class PulauRempah(Game):
     kategori = "giliran"
     min_pemain = 2
     max_pemain = 4
-    bot = False
+    bot = True
     timer = 90
     label_skor = "Poin"
     settings = [
@@ -103,6 +103,40 @@ di sekitarnya. Desa tidak boleh bersebelahan dengan desa lain.
 """
     format_aksi = """Lihat tombol di layar. Contoh: `{"desa": 12}`, `{"jalan": 30}`, `"lempar"`, `{"bangun": "kota", "di": 12}`,
 `{"bank": {"beri": "kayu", "minta": "bijih"}}`, `{"tawar": {"beri": {"kayu": 1}, "minta": {"padi": 1}}}`, `"selesai"`."""
+    format_info = """```
+{ "fase": "setup_desa" | "setup_jalan" | "awal" | "utama" | "perampok" | "tawaran", "giliran": "Ani", "dadu": [3, 4],
+  "bahan": {"kayu": 2, "bata": 1, "rempah": 0, "padi": 3, "bijih": 1}, "poin_saya": 4, "target": 10,
+  "sah": {"jalan": [12, 30], "desa": [7], "kota": [3]},       # tempat yang boleh dibangun (saat giliranmu)
+  "kartu_saya": [{"k": "ksatria", "baru": false}, ...], "rasio": {"kayu": 4, ...},
+  "heks": [{"bahan": "kayu", "angka": 8}, ...], "perampok": 9, "tawaran": {"oleh": "Budi", "beri": {...}, "minta": {...}} }
+```"""
+    lib_docs = [
+        {"nama": "nilai_simpul", "jenis": "fungsi", "tanda": "nilai_simpul(v)",
+         "ket": "Nilai produksi titik v: jumlah peluang angka heksagon di sekitarnya (6/8 = 5 ... 2/12 = 1) + 1 per jenis bahan berbeda."},
+        {"nama": "langkah_saran", "jenis": "fungsi", "tanda": "langkah_saran(gaya)",
+         "ket": 'Aksi lengkap yang disarankan untuk fase sekarang. gaya: "seimbang", "kota" (kejar kota & kartu: padi/bijih), '
+                '"jelajah" (kejar desa & jalan terpanjang: kayu/bata). Termasuk tukar bank kalau satu tukaran cukup untuk membangun.'},
+        {"nama": "kurang", "jenis": "fungsi", "tanda": "kurang(bangunan)", "ket": 'Bahan yang masih kurang untuk "jalan", "desa", "kota", atau "kartu": dict {bahan: jumlah}.'},
+        {"nama": "desa_terbaik", "jenis": "fungsi", "tanda": "desa_terbaik()", "ket": "Titik desa sah dengan nilai produksi tertinggi, atau None."},
+    ]
+    _MAIN = '''
+def aksi():
+    if info()["fase"] == "tawaran":
+        t = info()["tawaran"]
+        for b, j in t["minta"].items():
+            if info()["bahan"][b] < j:
+                return "tolak"
+        return langkah_saran(GAYA)
+    return langkah_saran(GAYA)
+'''
+    templates = [
+        {"id": "seimbang", "nama": "Pembangun", "ket": "Kota, desa di titik paling subur, jalan seperlunya, lalu kartu pembangunan. Tukar ke bank kalau sekali tukar cukup.",
+         "kode": 'GAYA = "seimbang"\n' + _MAIN},
+        {"id": "kota", "nama": "Kota Dulu", "ket": "Mengincar padi & bijih: kota dan kartu pembangunan (ksatria) diutamakan.",
+         "kode": 'GAYA = "kota"\n' + _MAIN},
+        {"id": "jelajah", "nama": "Penjelajah", "ket": "Mengincar kayu & bata: desa dan jalan panjang diutamakan.",
+         "kode": 'GAYA = "jelajah"\n' + _MAIN},
+    ]
 
     # ------------------------------------------------------------ setup
     def init(self, cfg, names, seed):
@@ -639,3 +673,137 @@ di sekitarnya. Desa tidak boleh bersebelahan dengan desa lain.
             s["pemenang"] = p
             self._log(s, ev, f"🏆 {s['names'][p]} mencapai {self.poin(s, p)} poin!")
             ev.append({"jenis": "pr_menang", "pemain": s["names"][p]})
+
+    # ------------------------------------------------------------ bot
+    _PIP = {2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 8: 5, 9: 4, 10: 3, 11: 2, 12: 1}
+    _BOBOT = {"seimbang": {}, "kota": {"padi": 1.5, "bijih": 1.5}, "jelajah": {"kayu": 1.5, "bata": 1.5}}
+    _URUT = {"seimbang": ["kota", "desa", "jalan", "kartu"], "kota": ["kota", "kartu", "desa", "jalan"],
+             "jelajah": ["desa", "jalan", "kota", "kartu"]}
+
+    def _nilai_simpul(self, s, v, gaya="seimbang") -> float:
+        bobot = self._BOBOT.get(gaya, {})
+        nilai, jenis = 0.0, set()
+        for h in SIMPUL_HEKS[v]:
+            x = s["heks"][h]
+            if x["angka"] is None or h == s["perampok"]:
+                continue
+            nilai += self._PIP[x["angka"]] * bobot.get(x["bahan"], 1.0)
+            jenis.add(x["bahan"])
+        return round(nilai + len(jenis), 2)
+
+    def _kurang(self, s, p, jenis) -> dict[str, int]:
+        return {b: x - s["kartu"][p][b] for b, x in BIAYA[jenis].items() if s["kartu"][p][b] < x}
+
+    def _potensi_jalan(self, s, p, e, gaya) -> float:
+        terbaik = 0.0
+        for v in UJUNG[e]:
+            bg = s["bangunan"][v]
+            if bg is not None and bg["p"] != p:
+                continue
+            if self._jarak_aman(s, v):
+                terbaik = max(terbaik, self._nilai_simpul(s, v, gaya))
+            for f in SIMPUL_SISI[v]:
+                if f == e or s["jalan"][f] is not None:
+                    continue
+                a, b = UJUNG[f]
+                w = b if a == v else a
+                if self._jarak_aman(s, w):
+                    terbaik = max(terbaik, self._nilai_simpul(s, w, gaya) * 0.7)
+        return terbaik
+
+    def langkah_saran(self, s, p, gaya) -> Any:
+        f = s["fase"]
+        n = len(s["names"])
+        if f == "setup_desa":
+            return {"desa": max(self._sah(s, p)["desa"], key=lambda v: (self._nilai_simpul(s, v, gaya), -v))}
+        if f == "setup_jalan":
+            return {"jalan": max(self._sah(s, p)["jalan"], key=lambda e: (self._potensi_jalan(s, p, e, gaya), -e))}
+        if f == "tawaran":
+            t = s["tawaran"]
+            if not self._mampu(s, p, t["minta"]) or self.poin(s, s["giliran"], False) >= s["cfg"]["target"] - 2:
+                return "tolak"
+            tujuan = next((j for j in self._URUT[gaya] if self._kurang(s, p, j)), None)
+            butuh = self._kurang(s, p, tujuan) if tujuan else {}
+            dapat = any(b in butuh for b in t["beri"])
+            surplus = all(s["kartu"][p][b] - x >= BIAYA.get(tujuan, {}).get(b, 0) for b, x in t["minta"].items())
+            return "terima" if dapat and surplus else "tolak"
+        if f == "perampok":
+            lawan = [q for q in range(n) if q != p]
+            pemimpin = max(lawan, key=lambda q: (self.poin(s, q, False), -q))
+            def skor(h):
+                milik = [s["bangunan"][v] for v in HEKS_SIMPUL[h] if s["bangunan"][v]]
+                if any(b["p"] == p for b in milik):
+                    return -99
+                pip = self._PIP.get(s["heks"][h]["angka"], 0)
+                return sum((2 if b["p"] == pemimpin else 1) * (2 if b["t"] == "kota" else 1) for b in milik) * pip
+            h = max(self._sah(s, p)["heks"], key=lambda x: (skor(x), -x))
+            calon = self._korban(s, h, p)
+            korban = (pemimpin if pemimpin in calon else calon[0]) if calon else None
+            return {"rampok": h, "korban": korban}
+        if f == "awal":
+            ksatria = any(x["k"] == "ksatria" and not x["baru"] for x in s["tangan_kartu"][p]) and not s["sudah_kartu"]
+            kena = any(s["bangunan"][v] and s["bangunan"][v]["p"] == p for v in HEKS_SIMPUL[s["perampok"]])
+            return {"kartu": "ksatria"} if ksatria and kena else "lempar"
+        if f != "utama":
+            return self.default(s, p)
+        sah = self._sah(s, p)
+        bisa_kartu = lambda k: not s["sudah_kartu"] and any(x["k"] == k and not x["baru"] for x in s["tangan_kartu"][p])  # noqa: E731
+        if s["gratis_jalan"] > 0 and sah["jalan"]:
+            return {"bangun": "jalan", "di": max(sah["jalan"], key=lambda e: (self._potensi_jalan(s, p, e, gaya), -e))}
+        for jenis in self._URUT[gaya]:
+            if jenis in STOK and self._jumlah(s, p, jenis) >= STOK[jenis]:
+                continue
+            if jenis == "kartu" and not s["dek"]:
+                continue
+            tempat = None
+            if jenis == "desa":
+                tempat = max(sah["desa"], key=lambda v: (self._nilai_simpul(s, v, gaya), -v)) if sah["desa"] else None
+            elif jenis == "kota":
+                tempat = max(sah["kota"], key=lambda v: (self._nilai_simpul(s, v, gaya), -v)) if sah["kota"] else None
+            elif jenis == "jalan":
+                if sah["desa"] or not sah["jalan"]:
+                    continue                                       # sudah ada tempat desa: hemat bahan
+                pilihan = [e for e in sah["jalan"] if self._potensi_jalan(s, p, e, gaya) > 0]
+                if not pilihan:
+                    continue
+                tempat = max(pilihan, key=lambda e: (self._potensi_jalan(s, p, e, gaya), -e))
+            if jenis != "kartu" and tempat is None:
+                continue
+            kurang = self._kurang(s, p, jenis)
+            if not kurang:
+                return {"bangun": jenis} if jenis == "kartu" else {"bangun": jenis, "di": tempat}
+            if sum(kurang.values()) == 2 and bisa_kartu("panen"):
+                ambil = [b for b, x in kurang.items() for _ in range(x)]
+                return {"kartu": "panen", "ambil": ambil}
+            if sum(kurang.values()) == 1:
+                minta = next(iter(kurang))
+                for beri in BAHAN:
+                    sisa = s["kartu"][p][beri] - BIAYA[jenis].get(beri, 0)
+                    if beri != minta and sisa >= self._rasio(s, p, beri):
+                        return {"bank": {"beri": beri, "minta": minta}}
+        if bisa_kartu("jalan") and sah["jalan"] and self._jumlah(s, p, "jalan") < STOK["jalan"] - 1:
+            return {"kartu": "jalan"}
+        return "selesai"
+
+    def bot_library(self, s, p, obs):
+        def nilai_simpul(v):
+            v = as_int(v, "titik")
+            if not 0 <= v < len(SXY):
+                raise ActionError("titik tidak ada")
+            return self._nilai_simpul(s, v)
+
+        def langkah_saran(gaya="seimbang"):
+            if gaya not in self._URUT:
+                raise ActionError('gaya: "seimbang", "kota", atau "jelajah"')
+            return self.langkah_saran(s, p, gaya)
+
+        def kurang(jenis):
+            if jenis not in BIAYA:
+                raise ActionError('bangunan: "jalan", "desa", "kota", atau "kartu"')
+            return self._kurang(s, p, jenis)
+
+        def desa_terbaik():
+            sah = self._sah(s, p).get("desa", []) if s["giliran"] == p else []
+            return max(sah, key=lambda v: (self._nilai_simpul(s, v), -v)) if sah else None
+
+        return {"nilai_simpul": nilai_simpul, "langkah_saran": langkah_saran, "kurang": kurang, "desa_terbaik": desa_terbaik}

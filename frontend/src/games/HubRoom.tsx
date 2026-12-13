@@ -891,7 +891,9 @@ function Results({ final, meta, lobby, me, onBack, onGanti }: {
     <div className="results">
       <div className="panel">
         <div className="row">
-          <h2>🏆 {final.names[r.pemenang]} menang!</h2>
+          {r.koop
+            ? <h2 className={`koop-banner ${r.menang ? 'menang' : 'kalah'}`}>{r.menang ? 'Tim menang! 🎉' : 'Gagal… 💥'}</h2>
+            : <h2>🏆 {final.names[r.pemenang]} menang!</h2>}
           <span className="spacer" />
           {onGanti && lobby.host_id === me && <button type="button" className="btn" onClick={onGanti}>🔄 Ganti game</button>}
           <button type="button" className="btn primary" onClick={onBack}>Kembali ke lobby</button>
@@ -911,7 +913,8 @@ function Results({ final, meta, lobby, me, onBack, onGanti }: {
             </tbody>
           </table>
         </div>
-        {!final.ratings && <p className="hint">Masuk akun (menu Kilas Pasar → Akun) supaya hasil match masuk liga rating.</p>}
+        {r.koop && <p className="hint">Game kerja sama: semua pemain menang atau kalah bersama. Tidak masuk liga; di klasemen sesi menang = semua dapat poin juara.</p>}
+        {!final.ratings && !r.koop && <p className="hint">Masuk akun (menu Kilas Pasar → Akun) supaya hasil match masuk liga rating.</p>}
         <ActiveRules meta={meta} values={lobby.settings} />
       </div>
       <SesiTable rows={lobby.sesi ?? []} isHost={false} />

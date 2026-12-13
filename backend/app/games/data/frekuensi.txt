@@ -1,0 +1,154 @@
+Dingin | Panas
+Murah | Mahal
+Membosankan | Seru
+Mudah | Sulit
+Jelek | Indah
+Lambat | Cepat
+Kecil | Besar
+Tidak sehat | Sehat
+Kuno | Modern
+Lemah | Kuat
+Sepi | Ramai
+Ringan | Berat
+Lembut | Kasar
+Pendek | Panjang
+Hambar | Gurih
+Manis | Pahit
+Aman | Berbahaya
+Tidak berguna | Sangat berguna
+Gampang ditemukan | Langka
+Suara pelan | Suara keras
+Bau tidak sedap | Bau harum
+Barang sekali pakai | Barang seumur hidup
+Khayalan | Nyata
+Terlalu dipuji | Kurang dihargai
+Rahasia umum | Rahasia besar
+Hobi anak-anak | Hobi orang tua
+Makanan sarapan | Makanan tengah malam
+Jajanan pinggir jalan | Hidangan restoran mewah
+Pekerjaan santai | Pekerjaan melelahkan
+Mudah dipelajari | Sulit dikuasai
+Dibenci kucing | Disukai kucing
+Lagu galau | Lagu penyemangat
+Cocok untuk kencan pertama | Bencana kencan pertama
+Untuk musim hujan | Untuk musim kemarau
+Tidak sopan | Sangat sopan
+Biasa saja | Luar biasa
+Mainan murahan | Mainan kolektor
+Sering dilupakan | Selalu diingat
+Tempat liburan membosankan | Tempat liburan impian
+Bakat yang tidak berguna | Bakat yang sangat berguna
+Mudah dibawa | Sulit dibawa
+Pemalu | Pemberani
+Dibuat di rumah | Dibuat di pabrik
+Bahan obrolan basi | Bahan obrolan seru
+Tidak masuk akal | Sangat masuk akal
+Penjahat lemah | Penjahat menakutkan
+Pahlawan payah | Pahlawan hebat
+Hewan jinak | Hewan buas
+Hewan lucu | Hewan seram
+Tidak terkenal | Sangat terkenal
+Tidak penting | Sangat penting
+Kegiatan pagi | Kegiatan malam
+Rendah gula | Tinggi gula
+Lebih baik sendirian | Lebih baik beramai-ramai
+Mudah dimaafkan | Sulit dimaafkan
+Hadiah mengecewakan | Hadiah idaman
+Gerakan halus | Gerakan heboh
+Cuaca buruk | Cuaca sempurna
+Kota kecil | Kota besar
+Basah | Kering
+Gelap | Terang
+Sederhana | Rumit
+Diam | Cerewet
+Malas | Rajin
+Hemat | Boros
+Santai | Tegang
+Tua | Muda
+Lunak | Keras
+Kotor | Bersih
+Biasa dimakan mentah | Wajib dimasak
+Tidak pedas | Sangat pedas
+Olahraga ringan | Olahraga ekstrem
+Film untuk anak | Film khusus dewasa
+Gaya rambut aneh | Gaya rambut keren
+Baju rumahan | Baju pesta
+Sepatu nyaman | Sepatu menyiksa
+Tidak menakutkan | Mimpi buruk
+Ide buruk | Ide cemerlang
+Mudah dibaca | Sulit dibaca
+Teknologi lama | Teknologi masa depan
+Kebiasaan buruk | Kebiasaan baik
+Topik aman | Topik sensitif
+Tidak berisik | Sangat berisik
+Mudah rusak | Tahan banting
+Benda di laci | Benda di etalase
+Pekerjaan impian anak kecil | Pekerjaan yang sebenarnya
+Lucu sekali | Garing
+Klise | Orisinal
+Membuat ngantuk | Membuat melek
+Cocok untuk hari Senin | Cocok untuk hari Minggu
+Terlalu kecil | Terlalu besar
+Terlalu sedikit | Terlalu banyak
+Kebetulan | Takdir
+Bakat | Kerja keras
+Sial | Beruntung
+Tidak bisa dipercaya | Sangat bisa dipercaya
+Mudah dicuci | Sulit dicuci
+Makanan sehat | Makanan cepat saji
+Minuman anak muda | Minuman orang tua
+Hal yang ditunda | Hal yang dikerjakan segera
+Barang wajib dibawa mudik | Barang yang tidak perlu dibawa
+Tempat paling dingin | Tempat paling panas
+Musik tenang | Musik bising
+Cerita sedih | Cerita lucu
+Kartun lama | Kartun baru
+Hal yang membuat bahagia | Hal yang membuat kesal
+Mudah dihafal | Sulit dihafal
+Jarang dipakai | Dipakai setiap hari
+Kebanyakan gaya | Apa adanya
+Suka diperhatikan | Suka menyendiri
+Rasa aneh | Rasa enak
+Kerja otak | Kerja otot
+Tempat nongkrong murah | Tempat nongkrong mahal
+Liburan hemat | Liburan mewah
+Bisa ditawar | Harga pas
+Lebih enak dingin | Lebih enak panas
+Camilan | Makanan berat
+Mitos | Fakta
+Sedikit penggemar | Banyak penggemar
+Untuk satu orang | Untuk satu kampung
+Pagi buta | Larut malam
+Lebih baik dilihat | Lebih baik didengar
+Kegiatan di rumah | Kegiatan di luar rumah
+Bisa dilakukan sambil tidur | Butuh konsentrasi penuh
+Tidak berasa | Rasanya kuat
+Tidak beraturan | Sangat rapi
+Seram di siang hari | Seram di malam hari
+Kemampuan biasa | Kekuatan super
+Harus ada di pesta | Tidak perlu ada di pesta
+Hewan peliharaan mudah | Hewan peliharaan merepotkan
+Perlu keberuntungan | Perlu keahlian
+Sifat menyebalkan | Sifat menyenangkan
+Nama yang biasa | Nama yang unik
+Mudah digambar | Sulit digambar
+Mudah diucapkan | Sulit diucapkan
+Lebih baik tanpa gula | Lebih baik dengan gula
+Bunyi menenangkan | Bunyi mengganggu
+Kebiasaan orang kota | Kebiasaan orang desa
+Berlebihan | Kurang
+Membuat lapar | Membuat kenyang
+Paling sering dibohongi | Paling jujur
+Pekerjaan rumah ringan | Pekerjaan rumah berat
+Cara bepergian lambat | Cara bepergian cepat
+Bikin malu | Bikin bangga
+Kenangan buruk | Kenangan manis
+Barang yang mudah hilang | Barang yang tidak pernah hilang
+Tidak ramah lingkungan | Ramah lingkungan
+Mudah ditebak | Penuh kejutan
+Kebanyakan aturan | Bebas tanpa aturan
+Cocok untuk hadiah | Jangan dijadikan hadiah
+Permainan santai | Permainan kompetitif
+Makanan mudah dibuat | Makanan sulit dibuat
+Sedikit risiko | Penuh risiko
+Hal yang menenangkan | Hal yang mendebarkan

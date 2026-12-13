@@ -113,7 +113,7 @@ function GamePage({ meta, tab, go, toast }: { meta: GameMeta; tab: GameTab; go: 
         <span className="tag-mini">{KATEGORI_LABEL[meta.kategori]}</span>
       </div>
       <p className="hint gp-desc">{meta.ringkas}</p>
-      {meta.bot === false && <p className="hint">🙂 Game ketangkasan khusus pemain manusia (tanpa bot).</p>}
+      {meta.bot === false && <p className="hint">🙂 Game ini khusus pemain manusia (tanpa bot).</p>}
       <div className="tabs" role="tablist">
         {TABS.filter(([id]) => meta.bot !== false || id === 'main' || id === 'liga').map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => go({ page: 'game', gid: meta.id, tab: id })}>{label}</button>

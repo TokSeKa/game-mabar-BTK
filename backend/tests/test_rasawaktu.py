@@ -36,7 +36,8 @@ def main_bawaan(s, batas=3000):
 def test_meta_khusus_manusia_mandiri_dan_timer_disembunyikan():
     m = GAMES["rasawaktu"].meta()
     assert m["sembunyi_timer"] is True and m["bot"] is False and m["mandiri"] is True
-    assert all(g.meta()["sembunyi_timer"] is False for gid, g in GAMES.items() if gid != "rasawaktu")
+    # Sehati (game rasa, tanpa jam) dan Balok Runtuh (waktu room hanya pengaman) juga menyembunyikan waktu; game lain tidak
+    assert all(g.meta()["sembunyi_timer"] is False for gid, g in GAMES.items() if gid not in ("rasawaktu", "sehati", "balok"))
 
 
 def test_semua_lawan_semua_peringkat_jitu_dan_hangus():

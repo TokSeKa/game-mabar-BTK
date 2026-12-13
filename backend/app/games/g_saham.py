@@ -44,7 +44,7 @@ class SahamGorengan(Game):
     kategori = "giliran"
     min_pemain = 2
     max_pemain = 6
-    bot = False
+    bot = True
     timer = 60
     label_skor = "Uang"
     settings = [
@@ -69,6 +69,107 @@ Perusahaan murah: Tahu Bulat, Cireng · sedang: Bakwan, Pisang Molen, Risol · m
 """
     format_aksi = """`{"petak": "5C", "dirikan": nomor_pt, "bertahan": nomor_pt}`, `{"jual": n, "tukar": n}`,
 `{"beli": {"0": 2, "5": 1}}`, tambahkan `"akhiri": true` untuk mengakhiri game (kalau syaratnya terpenuhi)."""
+    format_info = """```
+{ "fase": "pasang" | "jual" | "beli", "giliran": "Ani", "uang_saya": 5400, "saham_saya": [0, 2, 0, 0, 1, 0, 0],
+  "tangan": [{"petak": "5C", "jenis": "biasa" | "dirikan" | "besar" | "gabung" | "tidak" | "mati", ...}, ...],
+  "pt": [{"nama": "Tahu Bulat", "ukuran": 4, "harga": 400, "bank": 22, "aman": false, "aktif": true}, ...],
+  "gabung": {"bubar": 2, "bertahan": 5, "giliran": "Ani"} atau None, "bisa_akhiri": false,
+  "uang": {...}, "saham": {...} }          # uang & saham pemain lain (kalau tidak dirahasiakan)
+```"""
+    lib_docs = [
+        {"nama": "pilihan_pasang", "jenis": "fungsi", "tanda": "pilihan_pasang()",
+         "ket": 'Petak yang bisa dipasang: [{"aksi": {...}, "jenis": "dirikan", "pt": 3, "bonus_saya": 0, "saham_saya": 0}, ...]. '
+                '"bonus_saya" = perkiraan bonusmu dari pencaplokan yang dipicu petak itu.'},
+        {"nama": "pilihan_beli", "jenis": "fungsi", "tanda": "pilihan_beli()",
+         "ket": 'Perusahaan yang sahamnya bisa kamu beli: [{"pt": 1, "harga": 400, "saya": 2, "lawan_maks": 3, "ukuran": 4, "aman": False, "bank": 20}, ...]. '
+                '"lawan_maks" = saham terbanyak milik satu lawan (None kalau dirahasiakan).'},
+        {"nama": "kekayaan", "jenis": "fungsi", "tanda": "kekayaan(kursi)",
+         "ket": "Perkiraan kekayaan: uang + nilai jual saham (tanpa argumen = milikmu; None kalau dirahasiakan)."},
+        {"nama": "pemimpin_lain", "jenis": "fungsi", "tanda": "pemimpin_lain()", "ket": "Kekayaan lawan terkaya (None kalau dirahasiakan)."},
+    ]
+    _UMUM = '''
+def pasang(pendiri):
+    terbaik, nilai = None, -9999
+    for c in pilihan_pasang():
+        n = c["bonus_saya"] / 100
+        if c["jenis"] == "dirikan":
+            n += 8 if pendiri else 4
+        elif c["jenis"] == "besar":
+            n += 1 + c["saham_saya"]
+        elif c["jenis"] == "gabung":
+            n += 2
+        if n > nilai:
+            terbaik, nilai = c, n
+    if terbaik is None:
+        return {"lewat": True}
+    return terbaik["aksi"]
+
+
+def beli(batas_harga, sisa_uang):
+    uang = info()["uang_saya"]
+    beli = {}
+    total = 0
+    calon = pilihan_beli()
+    urut = sorted(calon, key=lambda c: (-(c["saya"] > 0 or c["ukuran"] <= 3), c["harga"]))
+    for c in urut:
+        if total >= 3:
+            break
+        if c["harga"] > batas_harga or c["aman"] and c["saya"] == 0:
+            continue
+        lawan = c["lawan_maks"] if c["lawan_maks"] is not None else 0
+        perlu = min(3 - total, max(1, lawan + 1 - c["saya"]), c["bank"])
+        while perlu > 0 and uang - c["harga"] >= sisa_uang:
+            beli[str(c["pt"])] = beli.get(str(c["pt"]), 0) + 1
+            uang -= c["harga"]
+            total += 1
+            perlu -= 1
+    out = {"beli": beli}
+    if info()["bisa_akhiri"]:
+        pl = pemimpin_lain()
+        if pl is None or kekayaan() > pl:
+            out["akhiri"] = True
+    return out
+
+
+def jual(tukar_dulu):
+    g = info()["gabung"]
+    punya = info()["saham_saya"][g["bubar"]]
+    if tukar_dulu:
+        bank = info()["pt"][g["bertahan"]]["bank"]
+        tukar = min(punya - punya % 2, bank * 2)
+        return {"jual": 0, "tukar": tukar}
+    return {"jual": punya, "tukar": 0}
+
+
+def main(pendiri, batas_harga, sisa_uang, tukar_dulu):
+    f = info()["fase"]
+    if f == "pasang":
+        if info()["bisa_akhiri"]:
+            pl = pemimpin_lain()
+            if pl is not None and kekayaan() > pl * 1.1:
+                return {"akhiri": True}
+        return pasang(pendiri)
+    if f == "jual":
+        return jual(tukar_dulu)
+    return beli(batas_harga, sisa_uang)
+'''
+    templates = [
+        {"id": "investor", "nama": "Investor", "ket": "Kejar mayoritas di perusahaan yang sudah dipegang, picu pencaplokan yang memberi bonus, tukar saham saat dicaplok.",
+         "kode": _UMUM + '''
+def aksi():
+    return main(False, 900, 1000, True)
+'''},
+        {"id": "pendiri", "nama": "Pendiri", "ket": "Rajin mendirikan perusahaan baru dan membeli saham perusahaan kecil yang murah.",
+         "kode": _UMUM + '''
+def aksi():
+    return main(True, 700, 500, True)
+'''},
+        {"id": "hemat", "nama": "Hemat", "ket": "Hanya membeli saham murah (≤ 500), menyimpan banyak uang, dan menjual semua saham saat dicaplok.",
+         "kode": _UMUM + '''
+def aksi():
+    return main(False, 500, 2500, False)
+'''},
+    ]
 
     # ------------------------------------------------------------ setup
     def init(self, cfg, names, seed):
@@ -451,3 +552,79 @@ Perusahaan murah: Tahu Bulat, Cireng · sedang: Bakwan, Pisang Molen, Risol · m
         s["akhir"] = {"oleh": oleh, "jual": jual}
         self._log(s, ev, ("Game diakhiri oleh " + oleh if oleh else "Petak habis, game selesai") + ". Semua saham dijual.")
         ev.append({"jenis": "sg_akhir", "uang": {n[p]: x for p, x in enumerate(s["uang"])}})
+
+    # ------------------------------------------------------------ bot
+    def _perkiraan_bonus(self, s, i: int, q: int) -> int:
+        hg = harga(PT[i][1], self._ukuran(s, i))
+        besar, kecil = 10 * hg, 5 * hg
+        punya = {x: s["saham"][x][i] for x in range(len(s["names"])) if s["saham"][x][i] > 0}
+        if q not in punya:
+            return 0
+        urut = sorted(set(punya.values()), reverse=True)
+        satu = [x for x, v in punya.items() if v == urut[0]]
+        if len(punya) == 1:
+            return besar + kecil
+        if q in satu:
+            return (besar + kecil) // len(satu) if len(satu) > 1 else besar
+        if len(satu) == 1 and len(urut) > 1 and punya[q] == urut[1]:
+            return kecil // sum(1 for v in punya.values() if v == urut[1])
+        return 0
+
+    def bot_library(self, s, p, obs):
+        buka = not s["cfg"]["saham_rahasia"]
+        n = len(s["names"])
+
+        def pilihan_pasang():
+            if s["fase"] != "pasang" or self.pending(s) != [p]:
+                return []
+            out = []
+            for r, c in s["tangan"][p]:
+                st = self.status(s, r, c)
+                j = st["jenis"]
+                if j in ("tidak", "mati"):
+                    continue
+                if j == "dirikan":
+                    for d in st["pilihan"]:
+                        out.append({"aksi": {"petak": nama_petak(r, c), "dirikan": d}, "jenis": j, "pt": d, "bonus_saya": 0, "saham_saya": 0})
+                elif j == "gabung":
+                    for b in st["calon"]:
+                        bonus = sum(self._perkiraan_bonus(s, i, p) for i in st["pt"] if i != b)
+                        out.append({"aksi": {"petak": nama_petak(r, c), "bertahan": b}, "jenis": j, "pt": b, "bonus_saya": bonus,
+                                    "saham_saya": s["saham"][p][b]})
+                elif j == "besar":
+                    out.append({"aksi": {"petak": nama_petak(r, c)}, "jenis": j, "pt": st["pt"], "bonus_saya": 0,
+                                "saham_saya": s["saham"][p][st["pt"]]})
+                else:
+                    out.append({"aksi": {"petak": nama_petak(r, c)}, "jenis": j, "pt": None, "bonus_saya": 0, "saham_saya": 0})
+            return out
+
+        def pilihan_beli():
+            if s["fase"] != "beli" or self.pending(s) != [p]:
+                return []
+            out = []
+            for i, x in enumerate(self._info_pt(s)):
+                if not x["aktif"] or x["bank"] <= 0 or x["harga"] > s["uang"][p]:
+                    continue
+                lawan = max((s["saham"][q][i] for q in range(n) if q != p), default=0) if buka else None
+                out.append({"pt": i, "harga": x["harga"], "saya": s["saham"][p][i], "lawan_maks": lawan, "ukuran": x["ukuran"],
+                            "aman": x["aman"], "bank": x["bank"]})
+            return out
+
+        def _kaya(q):
+            info = self._info_pt(s)
+            return s["uang"][q] + sum(s["saham"][q][i] * info[i]["harga"] for i in range(7))
+
+        def kekayaan(q=None):
+            q = p if q is None else as_int(q, "kursi")
+            if not 0 <= q < n:
+                raise ActionError(f"tidak ada kursi nomor {q}")
+            if q != p and not buka:
+                return None
+            return _kaya(q)
+
+        def pemimpin_lain():
+            if not buka:
+                return None
+            return max(_kaya(q) for q in range(n) if q != p)
+
+        return {"pilihan_pasang": pilihan_pasang, "pilihan_beli": pilihan_beli, "kekayaan": kekayaan, "pemimpin_lain": pemimpin_lain}

@@ -1,0 +1,2313 @@
+[
+{
+"nama": "Banda Aceh",
+"lat": 5.5417,
+"lon": 95.3333,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Aceh.",
+"id": 0
+},
+{
+"nama": "Medan",
+"lat": 3.5833,
+"lon": 98.6667,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Sumatera Utara.",
+"id": 1
+},
+{
+"nama": "Padang",
+"lat": -0.9492,
+"lon": 100.3543,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Sumatera Barat.",
+"id": 2
+},
+{
+"nama": "Pekanbaru",
+"lat": 0.5167,
+"lon": 101.4417,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Riau.",
+"id": 3
+},
+{
+"nama": "Tanjungpinang",
+"lat": 0.9167,
+"lon": 104.4583,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Kepulauan Riau.",
+"id": 4
+},
+{
+"nama": "Jambi",
+"lat": -1.6,
+"lon": 103.6167,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Jambi.",
+"id": 5
+},
+{
+"nama": "Palembang",
+"lat": -2.9167,
+"lon": 104.7458,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Sumatera Selatan.",
+"id": 6
+},
+{
+"nama": "Pangkal Pinang",
+"lat": -2.1291,
+"lon": 106.1138,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Kepulauan Bangka Belitung.",
+"id": 7
+},
+{
+"nama": "Bengkulu",
+"lat": -3.8004,
+"lon": 102.2655,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Bengkulu.",
+"id": 8
+},
+{
+"nama": "Bandar Lampung",
+"lat": -5.4292,
+"lon": 105.2611,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Lampung.",
+"id": 9
+},
+{
+"nama": "Serang",
+"lat": -6.1153,
+"lon": 106.1542,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Banten.",
+"id": 10
+},
+{
+"nama": "Jakarta",
+"lat": -6.2146,
+"lon": 106.8451,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Kota terbesar di Indonesia.",
+"id": 11
+},
+{
+"nama": "Bandung",
+"lat": -6.9222,
+"lon": 107.6069,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Jawa Barat.",
+"id": 12
+},
+{
+"nama": "Semarang",
+"lat": -6.9931,
+"lon": 110.4208,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Jawa Tengah.",
+"id": 13
+},
+{
+"nama": "Yogyakarta",
+"lat": -7.8014,
+"lon": 110.3647,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi DI Yogyakarta.",
+"id": 14
+},
+{
+"nama": "Surabaya",
+"lat": -7.2492,
+"lon": 112.7508,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Jawa Timur.",
+"id": 15
+},
+{
+"nama": "Denpasar",
+"lat": -8.65,
+"lon": 115.2167,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Bali.",
+"id": 16
+},
+{
+"nama": "Mataram",
+"lat": -8.5833,
+"lon": 116.1167,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Nusa Tenggara Barat.",
+"id": 17
+},
+{
+"nama": "Kupang",
+"lat": -10.1708,
+"lon": 123.6069,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Nusa Tenggara Timur.",
+"id": 18
+},
+{
+"nama": "Pontianak",
+"lat": -0.0319,
+"lon": 109.325,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Kalimantan Barat.",
+"id": 19
+},
+{
+"nama": "Palangka Raya",
+"lat": -2.2083,
+"lon": 113.9167,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Kalimantan Tengah.",
+"id": 20
+},
+{
+"nama": "Banjarbaru",
+"lat": -3.4406,
+"lon": 114.8365,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Kalimantan Selatan.",
+"id": 21
+},
+{
+"nama": "Banjarmasin",
+"lat": -3.3199,
+"lon": 114.5907,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Kalimantan Selatan.",
+"id": 22
+},
+{
+"nama": "Samarinda",
+"lat": -0.4917,
+"lon": 117.1458,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Kalimantan Timur.",
+"id": 23
+},
+{
+"nama": "Tanjung Selor",
+"lat": 2.8375,
+"lon": 117.3653,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Kalimantan Utara.",
+"id": 24
+},
+{
+"nama": "Tarakan",
+"lat": 3.3133,
+"lon": 117.5915,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Kalimantan Utara.",
+"id": 25
+},
+{
+"nama": "Manado",
+"lat": 1.4822,
+"lon": 124.8489,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Sulawesi Utara.",
+"id": 26
+},
+{
+"nama": "Gorontalo",
+"lat": 0.5375,
+"lon": 123.0625,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Gorontalo.",
+"id": 27
+},
+{
+"nama": "Palu",
+"lat": -0.9083,
+"lon": 119.8708,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Sulawesi Tengah.",
+"id": 28
+},
+{
+"nama": "Makassar",
+"lat": -5.1486,
+"lon": 119.4319,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Sulawesi Selatan.",
+"id": 29
+},
+{
+"nama": "Kendari",
+"lat": -3.9778,
+"lon": 122.5151,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Sulawesi Tenggara.",
+"id": 30
+},
+{
+"nama": "Ambon",
+"lat": -3.6958,
+"lon": 128.1833,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Maluku.",
+"id": 31
+},
+{
+"nama": "Sofifi",
+"lat": 0.7373,
+"lon": 127.5588,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Maluku Utara.",
+"id": 32
+},
+{
+"nama": "Ternate",
+"lat": 0.7906,
+"lon": 127.3842,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Maluku Utara.",
+"id": 33
+},
+{
+"nama": "Manokwari",
+"lat": -0.8629,
+"lon": 134.064,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Papua Barat.",
+"id": 34
+},
+{
+"nama": "Sorong",
+"lat": -0.8796,
+"lon": 131.261,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Papua Barat Daya.",
+"id": 35
+},
+{
+"nama": "Jayapura",
+"lat": -2.5337,
+"lon": 140.7181,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Papua.",
+"id": 36
+},
+{
+"nama": "Merauke",
+"lat": -8.4996,
+"lon": 140.4061,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Papua Selatan.",
+"id": 37
+},
+{
+"nama": "Nabire",
+"lat": -3.3599,
+"lon": 135.5007,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Papua Tengah.",
+"id": 38
+},
+{
+"nama": "Wamena",
+"lat": -4.0958,
+"lon": 138.9481,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Papua Pegunungan.",
+"id": 39
+},
+{
+"nama": "Timika",
+"lat": -4.6141,
+"lon": 136.6768,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Papua Tengah.",
+"id": 40
+},
+{
+"nama": "Rantepao",
+"lat": -2.9701,
+"lon": 119.8978,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Sulawesi Selatan.",
+"id": 41
+},
+{
+"nama": "Sumedang",
+"lat": -6.8586,
+"lon": 107.9164,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Jawa Barat.",
+"id": 42
+},
+{
+"nama": "Garut",
+"lat": -7.245,
+"lon": 107.921,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Barat.",
+"id": 43
+},
+{
+"nama": "Kudus",
+"lat": -6.8048,
+"lon": 110.8405,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Tengah.",
+"id": 44
+},
+{
+"nama": "Wonosobo",
+"lat": -7.3589,
+"lon": 109.9031,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Tengah.",
+"id": 45
+},
+{
+"nama": "Purwokerto",
+"lat": -7.4214,
+"lon": 109.2344,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Jawa Tengah.",
+"id": 46
+},
+{
+"nama": "Cirebon",
+"lat": -6.7063,
+"lon": 108.557,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Jawa Barat.",
+"id": 47
+},
+{
+"nama": "Gresik",
+"lat": -7.1539,
+"lon": 112.6561,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Timur.",
+"id": 48
+},
+{
+"nama": "Lamongan",
+"lat": -7.1167,
+"lon": 112.4167,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Timur.",
+"id": 49
+},
+{
+"nama": "Malang",
+"lat": -7.9797,
+"lon": 112.6304,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Jawa Timur.",
+"id": 50
+},
+{
+"nama": "Ponorogo",
+"lat": -7.8685,
+"lon": 111.462,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Timur.",
+"id": 51
+},
+{
+"nama": "Madiun",
+"lat": -7.6298,
+"lon": 111.5239,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Jawa Timur.",
+"id": 52
+},
+{
+"nama": "Palopo",
+"lat": -2.9925,
+"lon": 120.1969,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Sulawesi Selatan.",
+"id": 53
+},
+{
+"nama": "Purwakarta",
+"lat": -6.5569,
+"lon": 107.4433,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Barat.",
+"id": 54
+},
+{
+"nama": "Bogor",
+"lat": -6.5944,
+"lon": 106.7892,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Jawa Barat.",
+"id": 55
+},
+{
+"nama": "Pati",
+"lat": -6.7559,
+"lon": 111.038,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Tengah.",
+"id": 56
+},
+{
+"nama": "Surakarta",
+"lat": -7.5561,
+"lon": 110.8317,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Jawa Tengah.",
+"id": 57
+},
+{
+"nama": "Sabang",
+"lat": 5.8897,
+"lon": 95.3164,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Aceh.",
+"id": 58
+},
+{
+"nama": "Bukittinggi",
+"lat": -0.3091,
+"lon": 100.3705,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Sumatera Barat.",
+"id": 59
+},
+{
+"nama": "Banyuwangi",
+"lat": -8.2325,
+"lon": 114.3576,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Timur.",
+"id": 60
+},
+{
+"nama": "Ende",
+"lat": -8.8432,
+"lon": 121.6623,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Nusa Tenggara Timur.",
+"id": 61
+},
+{
+"nama": "Maumere",
+"lat": -8.6199,
+"lon": 122.2111,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Nusa Tenggara Timur.",
+"id": 62
+},
+{
+"nama": "Bima",
+"lat": -8.4601,
+"lon": 118.7267,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Nusa Tenggara Barat.",
+"id": 63
+},
+{
+"nama": "Tual",
+"lat": -5.6288,
+"lon": 132.7523,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Maluku.",
+"id": 64
+},
+{
+"nama": "Fakfak",
+"lat": -2.9248,
+"lon": 132.2981,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Papua Barat.",
+"id": 65
+},
+{
+"nama": "Biak",
+"lat": -1.1767,
+"lon": 136.082,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Papua.",
+"id": 66
+},
+{
+"nama": "Sengkang",
+"lat": -4.1279,
+"lon": 120.0297,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Sulawesi Selatan.",
+"id": 67
+},
+{
+"nama": "Tondano",
+"lat": 1.3054,
+"lon": 124.9126,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Sulawesi Utara.",
+"id": 68
+},
+{
+"nama": "Bitung",
+"lat": 1.4406,
+"lon": 125.1282,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Sulawesi Utara.",
+"id": 69
+},
+{
+"nama": "Kotamobagu",
+"lat": 0.7419,
+"lon": 124.3121,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Sulawesi Utara.",
+"id": 70
+},
+{
+"nama": "Luwuk",
+"lat": -0.9516,
+"lon": 122.7875,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Sulawesi Tengah.",
+"id": 71
+},
+{
+"nama": "Poso",
+"lat": -1.3959,
+"lon": 120.7524,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Sulawesi Tengah.",
+"id": 72
+},
+{
+"nama": "Tolitoli",
+"lat": 1.0402,
+"lon": 120.8176,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Sulawesi Tengah.",
+"id": 73
+},
+{
+"nama": "Baubau",
+"lat": -5.4633,
+"lon": 122.6024,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Sulawesi Tenggara.",
+"id": 74
+},
+{
+"nama": "Raha",
+"lat": -4.838,
+"lon": 122.7209,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Sulawesi Tenggara.",
+"id": 75
+},
+{
+"nama": "Waingapu",
+"lat": -9.6567,
+"lon": 120.2641,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Nusa Tenggara Timur.",
+"id": 76
+},
+{
+"nama": "Atambua",
+"lat": -9.1061,
+"lon": 124.8925,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Nusa Tenggara Timur.",
+"id": 77
+},
+{
+"nama": "Sumbawa Besar",
+"lat": -8.4932,
+"lon": 117.4202,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Nusa Tenggara Barat.",
+"id": 78
+},
+{
+"nama": "Selong",
+"lat": -8.6503,
+"lon": 116.5318,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Nusa Tenggara Barat.",
+"id": 79
+},
+{
+"nama": "Singaraja",
+"lat": -8.112,
+"lon": 115.0882,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Bali.",
+"id": 80
+},
+{
+"nama": "Tabanan",
+"lat": -8.5413,
+"lon": 115.1252,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Bali.",
+"id": 81
+},
+{
+"nama": "Jember",
+"lat": -8.1721,
+"lon": 113.6995,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Jawa Timur.",
+"id": 82
+},
+{
+"nama": "Probolinggo",
+"lat": -7.7543,
+"lon": 113.2159,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Jawa Timur.",
+"id": 83
+},
+{
+"nama": "Pasuruan",
+"lat": -7.6453,
+"lon": 112.9075,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Jawa Timur.",
+"id": 84
+},
+{
+"nama": "Kediri",
+"lat": -7.8167,
+"lon": 112.0167,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Jawa Timur.",
+"id": 85
+},
+{
+"nama": "Blitar",
+"lat": -8.0983,
+"lon": 112.1681,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Timur.",
+"id": 86
+},
+{
+"nama": "Tulungagung",
+"lat": -8.0657,
+"lon": 111.9025,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Timur.",
+"id": 87
+},
+{
+"nama": "Tuban",
+"lat": -6.8976,
+"lon": 112.0649,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Timur.",
+"id": 88
+},
+{
+"nama": "Bojonegoro",
+"lat": -7.1502,
+"lon": 111.8817,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Timur.",
+"id": 89
+},
+{
+"nama": "Sumenep",
+"lat": -7.0115,
+"lon": 113.8604,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Timur.",
+"id": 90
+},
+{
+"nama": "Pamekasan",
+"lat": -7.1568,
+"lon": 113.4746,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Timur.",
+"id": 91
+},
+{
+"nama": "Bangkalan",
+"lat": -7.0455,
+"lon": 112.7351,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Timur.",
+"id": 92
+},
+{
+"nama": "Tegal",
+"lat": -6.8694,
+"lon": 109.1402,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Jawa Tengah.",
+"id": 93
+},
+{
+"nama": "Pekalongan",
+"lat": -6.8886,
+"lon": 109.6753,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Jawa Tengah.",
+"id": 94
+},
+{
+"nama": "Magelang",
+"lat": -7.4706,
+"lon": 110.2178,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Tengah.",
+"id": 95
+},
+{
+"nama": "Salatiga",
+"lat": -7.3319,
+"lon": 110.4928,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Tengah.",
+"id": 96
+},
+{
+"nama": "Klaten",
+"lat": -7.7058,
+"lon": 110.6064,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Tengah.",
+"id": 97
+},
+{
+"nama": "Cilacap",
+"lat": -7.7264,
+"lon": 109.0094,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Jawa Tengah.",
+"id": 98
+},
+{
+"nama": "Tasikmalaya",
+"lat": -7.3274,
+"lon": 108.2207,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Jawa Barat.",
+"id": 99
+},
+{
+"nama": "Sukabumi",
+"lat": -6.9181,
+"lon": 106.9267,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Jawa Barat.",
+"id": 100
+},
+{
+"nama": "Cianjur",
+"lat": -6.8222,
+"lon": 107.1394,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jawa Barat.",
+"id": 101
+},
+{
+"nama": "Karawang",
+"lat": -6.3053,
+"lon": 107.3197,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Jawa Barat.",
+"id": 102
+},
+{
+"nama": "Tangerang",
+"lat": -6.1781,
+"lon": 106.63,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Banten.",
+"id": 103
+},
+{
+"nama": "Depok",
+"lat": -6.4,
+"lon": 106.8186,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Jawa Barat.",
+"id": 104
+},
+{
+"nama": "Bekasi",
+"lat": -6.2349,
+"lon": 106.9896,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Jawa Barat.",
+"id": 105
+},
+{
+"nama": "Cilegon",
+"lat": -6.0144,
+"lon": 106.0542,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Banten.",
+"id": 106
+},
+{
+"nama": "Rangkasbitung",
+"lat": -6.3591,
+"lon": 106.2494,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Banten.",
+"id": 107
+},
+{
+"nama": "Pandeglang",
+"lat": -6.3084,
+"lon": 106.1067,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Banten.",
+"id": 108
+},
+{
+"nama": "Metro",
+"lat": -5.1131,
+"lon": 105.3067,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Lampung.",
+"id": 109
+},
+{
+"nama": "Kotabumi",
+"lat": -4.8251,
+"lon": 104.8817,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Lampung.",
+"id": 110
+},
+{
+"nama": "Lubuklinggau",
+"lat": -3.2945,
+"lon": 102.8614,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Sumatera Selatan.",
+"id": 111
+},
+{
+"nama": "Prabumulih",
+"lat": -3.4345,
+"lon": 104.2306,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Sumatera Selatan.",
+"id": 112
+},
+{
+"nama": "Lahat",
+"lat": -3.7851,
+"lon": 103.5428,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Sumatera Selatan.",
+"id": 113
+},
+{
+"nama": "Baturaja",
+"lat": -4.1289,
+"lon": 104.1669,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Sumatera Selatan.",
+"id": 114
+},
+{
+"nama": "Sungai Penuh",
+"lat": -2.0561,
+"lon": 101.3913,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jambi.",
+"id": 115
+},
+{
+"nama": "Muara Bungo",
+"lat": -1.4902,
+"lon": 102.1149,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Jambi.",
+"id": 116
+},
+{
+"nama": "Dumai",
+"lat": 1.6671,
+"lon": 101.4432,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Riau.",
+"id": 117
+},
+{
+"nama": "Batam",
+"lat": 1.1494,
+"lon": 104.0249,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Kepulauan Riau.",
+"id": 118
+},
+{
+"nama": "Payakumbuh",
+"lat": -0.2159,
+"lon": 100.6334,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Sumatera Barat.",
+"id": 119
+},
+{
+"nama": "Solok",
+"lat": -0.8006,
+"lon": 100.6571,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Sumatera Barat.",
+"id": 120
+},
+{
+"nama": "Pariaman",
+"lat": -0.619,
+"lon": 100.12,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Sumatera Barat.",
+"id": 121
+},
+{
+"nama": "Sibolga",
+"lat": 1.7402,
+"lon": 98.7812,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Sumatera Utara.",
+"id": 122
+},
+{
+"nama": "Pematangsiantar",
+"lat": 2.9595,
+"lon": 99.0687,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Sumatera Utara.",
+"id": 123
+},
+{
+"nama": "Kisaran",
+"lat": 2.9845,
+"lon": 99.6158,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Sumatera Utara.",
+"id": 124
+},
+{
+"nama": "Rantauprapat",
+"lat": 2.1,
+"lon": 99.8333,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Sumatera Utara.",
+"id": 125
+},
+{
+"nama": "Lhokseumawe",
+"lat": 5.1801,
+"lon": 97.1507,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Aceh.",
+"id": 126
+},
+{
+"nama": "Langsa",
+"lat": 4.4683,
+"lon": 97.9683,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Aceh.",
+"id": 127
+},
+{
+"nama": "Meulaboh",
+"lat": 4.144,
+"lon": 96.1266,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Aceh.",
+"id": 128
+},
+{
+"nama": "Singkawang",
+"lat": 0.9093,
+"lon": 108.9846,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Kalimantan Barat.",
+"id": 129
+},
+{
+"nama": "Sintang",
+"lat": 0.0667,
+"lon": 111.5,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Kalimantan Barat.",
+"id": 130
+},
+{
+"nama": "Sampit",
+"lat": -2.5315,
+"lon": 112.9496,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Kalimantan Tengah.",
+"id": 131
+},
+{
+"nama": "Balikpapan",
+"lat": -1.2675,
+"lon": 116.8289,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Kalimantan Timur.",
+"id": 132
+},
+{
+"nama": "Bontang",
+"lat": 0.1324,
+"lon": 117.4854,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Kalimantan Timur.",
+"id": 133
+},
+{
+"nama": "Nunukan",
+"lat": 4.1384,
+"lon": 117.6507,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Kalimantan Utara.",
+"id": 134
+},
+{
+"nama": "Amuntai",
+"lat": -2.4177,
+"lon": 115.2494,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Kalimantan Selatan.",
+"id": 135
+},
+{
+"nama": "Tanjung Pandan",
+"lat": -2.7335,
+"lon": 107.6348,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Kepulauan Bangka Belitung.",
+"id": 136
+},
+{
+"nama": "Sungailiat",
+"lat": -1.8544,
+"lon": 106.1222,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Kepulauan Bangka Belitung.",
+"id": 137
+},
+{
+"nama": "Muntok",
+"lat": -2.0672,
+"lon": 105.1623,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Kepulauan Bangka Belitung.",
+"id": 138
+},
+{
+"nama": "Agats",
+"lat": -5.545,
+"lon": 138.1352,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Papua Selatan.",
+"id": 139
+},
+{
+"nama": "Masohi",
+"lat": -3.2983,
+"lon": 128.9688,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Maluku.",
+"id": 140
+},
+{
+"nama": "Namlea",
+"lat": -3.2619,
+"lon": 127.0929,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Maluku.",
+"id": 141
+},
+{
+"nama": "Tobelo",
+"lat": 1.7284,
+"lon": 128.0095,
+"jenis": "kota",
+"tingkat": "sulit",
+"ket": "Provinsi Maluku Utara.",
+"id": 142
+},
+{
+"nama": "Ubud",
+"lat": -8.5098,
+"lon": 115.2654,
+"jenis": "kota",
+"tingkat": "sedang",
+"ket": "Provinsi Bali.",
+"id": 143
+},
+{
+"nama": "Mamuju",
+"lat": -2.6686,
+"lon": 118.8622,
+"jenis": "kota",
+"tingkat": "mudah",
+"ket": "Ibu kota Provinsi Sulawesi Barat.",
+"id": 144
+},
+{
+"nama": "Gunung Kerinci",
+"lat": -1.697,
+"lon": 101.264,
+"jenis": "gunung",
+"tingkat": "mudah",
+"ket": "Gunung api tertinggi di Indonesia. Tinggi ±3.805 m.",
+"id": 145
+},
+{
+"nama": "Gunung Marapi (Sumatra Barat)",
+"lat": -0.381,
+"lon": 100.473,
+"jenis": "gunung",
+"tingkat": "sulit",
+"ket": "Gunung api aktif di dekat Bukittinggi. Tinggi ±2.885 m.",
+"id": 146
+},
+{
+"nama": "Gunung Sinabung",
+"lat": 3.17,
+"lon": 98.392,
+"jenis": "gunung",
+"tingkat": "sedang",
+"ket": "Gunung api di Tanah Karo yang meletus lagi sejak 2010. Tinggi ±2.460 m.",
+"id": 147
+},
+{
+"nama": "Gunung Sibayak",
+"lat": 3.23,
+"lon": 98.52,
+"jenis": "gunung",
+"tingkat": "sulit",
+"ket": "Gunung api favorit pendaki dekat Berastagi. Tinggi ±2.212 m.",
+"id": 148
+},
+{
+"nama": "Gunung Dempo",
+"lat": -4.03,
+"lon": 103.13,
+"jenis": "gunung",
+"tingkat": "sulit",
+"ket": "Gunung api dengan kebun teh di lerengnya. dekat Pagar Alam. Tinggi ±3.173 m.",
+"id": 149
+},
+{
+"nama": "Gunung Seulawah Agam",
+"lat": 5.448,
+"lon": 95.658,
+"jenis": "gunung",
+"tingkat": "sulit",
+"ket": "Gunung api di ujung utara Sumatra. Tinggi ±1.810 m.",
+"id": 150
+},
+{
+"nama": "Gunung Talang",
+"lat": -0.978,
+"lon": 100.679,
+"jenis": "gunung",
+"tingkat": "sulit",
+"ket": "Gunung api di dekat Danau Kembar. Tinggi ±2.597 m.",
+"id": 151
+},
+{
+"nama": "Krakatau",
+"lat": -6.102,
+"lon": 105.423,
+"jenis": "gunung",
+"tingkat": "mudah",
+"ket": "Gunung api di selat yang letusan 1883-nya terdengar ribuan kilometer. Tinggi ±813 m.",
+"id": 152
+},
+{
+"nama": "Gunung Salak",
+"lat": -6.72,
+"lon": 106.73,
+"jenis": "gunung",
+"tingkat": "sedang",
+"ket": "Gunung api yang terlihat dari Kota Bogor. Tinggi ±2.211 m.",
+"id": 153
+},
+{
+"nama": "Gunung Gede",
+"lat": -6.78,
+"lon": 106.98,
+"jenis": "gunung",
+"tingkat": "sedang",
+"ket": "Gunung api di taman nasional tertua Indonesia. Tinggi ±2.962 m.",
+"id": 154
+},
+{
+"nama": "Gunung Tangkuban Parahu",
+"lat": -6.77,
+"lon": 107.6,
+"jenis": "gunung",
+"tingkat": "mudah",
+"ket": "Gunung api berbentuk perahu terbalik dengan kawah yang bisa didatangi mobil. Tinggi ±2.084 m.",
+"id": 155
+},
+{
+"nama": "Gunung Papandayan",
+"lat": -7.32,
+"lon": 107.73,
+"jenis": "gunung",
+"tingkat": "sulit",
+"ket": "Gunung api dengan padang edelweis. dekat Garut. Tinggi ±2.665 m.",
+"id": 156
+},
+{
+"nama": "Gunung Galunggung",
+"lat": -7.25,
+"lon": 108.058,
+"jenis": "gunung",
+"tingkat": "sulit",
+"ket": "Gunung api yang abunya pernah mematikan mesin pesawat (1982). Tinggi ±2.168 m.",
+"id": 157
+},
+{
+"nama": "Gunung Ciremai",
+"lat": -6.892,
+"lon": 108.4,
+"jenis": "gunung",
+"tingkat": "sedang",
+"ket": "Gunung tertinggi di Jawa Barat. Tinggi ±3.078 m.",
+"id": 158
+},
+{
+"nama": "Gunung Slamet",
+"lat": -7.242,
+"lon": 109.208,
+"jenis": "gunung",
+"tingkat": "sedang",
+"ket": "Gunung tertinggi di Jawa Tengah. Tinggi ±3.432 m.",
+"id": 159
+},
+{
+"nama": "Gunung Sindoro",
+"lat": -7.3,
+"lon": 109.992,
+"jenis": "gunung",
+"tingkat": "sulit",
+"ket": "Gunung api kembar dengan Sumbing. Tinggi ±3.136 m.",
+"id": 160
+},
+{
+"nama": "Gunung Sumbing",
+"lat": -7.384,
+"lon": 110.07,
+"jenis": "gunung",
+"tingkat": "sulit",
+"ket": "Gunung api kembar dengan Sindoro. Tinggi ±3.371 m.",
+"id": 161
+},
+{
+"nama": "Gunung Merbabu",
+"lat": -7.45,
+"lon": 110.43,
+"jenis": "gunung",
+"tingkat": "sedang",
+"ket": "Gunung tidur bersebelahan dengan Merapi. Tinggi ±3.145 m.",
+"id": 162
+},
+{
+"nama": "Gunung Merapi",
+"lat": -7.542,
+"lon": 110.442,
+"jenis": "gunung",
+"tingkat": "mudah",
+"ket": "Gunung api paling aktif di Jawa. Tinggi ±2.968 m.",
+"id": 163
+},
+{
+"nama": "Gunung Lawu",
+"lat": -7.625,
+"lon": 111.192,
+"jenis": "gunung",
+"tingkat": "sedang",
+"ket": "Gunung di perbatasan Jawa Tengah dan Jawa Timur. Tinggi ±3.265 m.",
+"id": 164
+},
+{
+"nama": "Gunung Kelud",
+"lat": -7.93,
+"lon": 112.308,
+"jenis": "gunung",
+"tingkat": "sedang",
+"ket": "Gunung api yang meletus besar pada 2014. Tinggi ±1.731 m.",
+"id": 165
+},
+{
+"nama": "Gunung Arjuno",
+"lat": -7.725,
+"lon": 112.58,
+"jenis": "gunung",
+"tingkat": "sulit",
+"ket": "Gunung tinggi di antara Malang dan Mojokerto. Tinggi ±3.339 m.",
+"id": 166
+},
+{
+"nama": "Gunung Semeru",
+"lat": -8.108,
+"lon": 112.92,
+"jenis": "gunung",
+"tingkat": "mudah",
+"ket": "Gunung tertinggi di Pulau Jawa. Tinggi ±3.676 m.",
+"id": 167
+},
+{
+"nama": "Gunung Bromo",
+"lat": -7.942,
+"lon": 112.95,
+"jenis": "gunung",
+"tingkat": "mudah",
+"ket": "Gunung api di tengah lautan pasir Tengger. Tinggi ±2.329 m.",
+"id": 168
+},
+{
+"nama": "Gunung Raung",
+"lat": -8.125,
+"lon": 114.042,
+"jenis": "gunung",
+"tingkat": "sulit",
+"ket": "Gunung api dengan kaldera kering yang dalam. Tinggi ±3.332 m.",
+"id": 169
+},
+{
+"nama": "Gunung Batur",
+"lat": -8.242,
+"lon": 115.375,
+"jenis": "gunung",
+"tingkat": "sedang",
+"ket": "Gunung api di dalam kaldera berdanau. tempat melihat matahari terbit. Tinggi ±1.717 m.",
+"id": 170
+},
+{
+"nama": "Gunung Agung",
+"lat": -8.342,
+"lon": 115.508,
+"jenis": "gunung",
+"tingkat": "mudah",
+"ket": "Gunung tertinggi dan tersuci di Bali. Tinggi ±3.031 m.",
+"id": 171
+},
+{
+"nama": "Gunung Rinjani",
+"lat": -8.42,
+"lon": 116.47,
+"jenis": "gunung",
+"tingkat": "mudah",
+"ket": "Gunung api dengan danau kawah Segara Anak. Tinggi ±3.726 m.",
+"id": 172
+},
+{
+"nama": "Gunung Tambora",
+"lat": -8.25,
+"lon": 118.0,
+"jenis": "gunung",
+"tingkat": "sedang",
+"ket": "Letusan 1815-nya yang terbesar dalam sejarah modern. Tinggi ±2.722 m.",
+"id": 173
+},
+{
+"nama": "Gunung Lokon",
+"lat": 1.358,
+"lon": 124.792,
+"jenis": "gunung",
+"tingkat": "sulit",
+"ket": "Gunung api aktif di dekat Tomohon. Tinggi ±1.580 m.",
+"id": 174
+},
+{
+"nama": "Gunung Klabat",
+"lat": 1.47,
+"lon": 125.03,
+"jenis": "gunung",
+"tingkat": "sulit",
+"ket": "Gunung tertinggi di Sulawesi Utara. Tinggi ±1.995 m.",
+"id": 175
+},
+{
+"nama": "Gunung Gamalama",
+"lat": 0.8,
+"lon": 127.33,
+"jenis": "gunung",
+"tingkat": "sedang",
+"ket": "Gunung api yang menjadi satu pulau dengan sebuah kota. Tinggi ±1.715 m.",
+"id": 176
+},
+{
+"nama": "Gunung Karangetang",
+"lat": 2.78,
+"lon": 125.4,
+"jenis": "gunung",
+"tingkat": "sulit",
+"ket": "Salah satu gunung api paling aktif. di Kepulauan Sitaro. Tinggi ±1.784 m.",
+"id": 177
+},
+{
+"nama": "Puncak Jaya",
+"lat": -4.078,
+"lon": 137.166,
+"jenis": "gunung",
+"tingkat": "mudah",
+"ket": "Puncak tertinggi di Indonesia. bersalju. Tinggi ±4.884 m.",
+"id": 178
+},
+{
+"nama": "Gunung Latimojong (Rantemario)",
+"lat": -3.341,
+"lon": 120.025,
+"jenis": "gunung",
+"tingkat": "sulit",
+"ket": "Puncak tertinggi di Sulawesi. Tinggi ±3.455 m.",
+"id": 179
+},
+{
+"nama": "Gunung Binaiya",
+"lat": -3.159,
+"lon": 129.468,
+"jenis": "gunung",
+"tingkat": "sulit",
+"ket": "Puncak tertinggi di Pulau Seram. Tinggi ±3.027 m.",
+"id": 180
+},
+{
+"nama": "Bukit Raya",
+"lat": -0.667,
+"lon": 112.683,
+"jenis": "gunung",
+"tingkat": "sulit",
+"ket": "Salah satu puncak tertinggi di Kalimantan. Tinggi ±2.278 m.",
+"id": 181
+},
+{
+"nama": "Candi Borobudur",
+"lat": -7.608,
+"lon": 110.204,
+"jenis": "wisata",
+"tingkat": "mudah",
+"ket": "Candi Buddha terbesar di dunia.",
+"id": 182
+},
+{
+"nama": "Candi Prambanan",
+"lat": -7.75222,
+"lon": 110.49167,
+"jenis": "wisata",
+"tingkat": "mudah",
+"ket": "Kompleks candi Hindu terbesar di Indonesia.",
+"id": 183
+},
+{
+"nama": "Pulau Komodo",
+"lat": -8.55,
+"lon": 119.45,
+"jenis": "wisata",
+"tingkat": "mudah",
+"ket": "Rumah kadal raksasa yang hanya ada di Indonesia.",
+"id": 184
+},
+{
+"nama": "Raja Ampat",
+"lat": -0.2333,
+"lon": 130.5079,
+"jenis": "wisata",
+"tingkat": "mudah",
+"ket": "Kepulauan dengan keragaman terumbu karang terkaya di dunia.",
+"id": 185
+},
+{
+"nama": "Tanah Lot",
+"lat": -8.62107,
+"lon": 115.08716,
+"jenis": "wisata",
+"tingkat": "mudah",
+"ket": "Pura di atas batu karang di tepi laut.",
+"id": 186
+},
+{
+"nama": "Taman Nasional Bunaken",
+"lat": 1.667,
+"lon": 124.65,
+"jenis": "wisata",
+"tingkat": "sedang",
+"ket": "Taman laut dengan dinding karang yang curam.",
+"id": 187
+},
+{
+"nama": "Taman Nasional Wakatobi",
+"lat": -5.7,
+"lon": 124.0,
+"jenis": "wisata",
+"tingkat": "sedang",
+"ket": "Taman laut yang namanya singkatan empat pulau.",
+"id": 188
+},
+{
+"nama": "Kepulauan Derawan",
+"lat": 2.283,
+"lon": 118.217,
+"jenis": "wisata",
+"tingkat": "sulit",
+"ket": "Pulau-pulau penyu hijau dan danau ubur-ubur.",
+"id": 189
+},
+{
+"nama": "Danau Maninjau",
+"lat": -0.317,
+"lon": 100.2,
+"jenis": "wisata",
+"tingkat": "sedang",
+"ket": "Danau kaldera yang dicapai lewat Kelok 44.",
+"id": 190
+},
+{
+"nama": "Lembah Baliem",
+"lat": -4.0218,
+"lon": 138.896,
+"jenis": "wisata",
+"tingkat": "sedang",
+"ket": "Lembah tinggi tempat festival budaya suku Dani.",
+"id": 191
+},
+{
+"nama": "Taman Nasional Ujung Kulon",
+"lat": -6.74667,
+"lon": 105.33361,
+"jenis": "wisata",
+"tingkat": "sedang",
+"ket": "Tempat terakhir badak Jawa.",
+"id": 192
+},
+{
+"nama": "Monumen Nasional (Monas)",
+"lat": -6.175389,
+"lon": 106.827139,
+"jenis": "wisata",
+"tingkat": "mudah",
+"ket": "Tugu setinggi 132 m dengan puncak berlapis emas.",
+"id": 193
+},
+{
+"nama": "Keraton Yogyakarta",
+"lat": -7.805689,
+"lon": 110.36406,
+"jenis": "wisata",
+"tingkat": "mudah",
+"ket": "Istana kesultanan yang masih ditinggali sultan.",
+"id": 194
+},
+{
+"nama": "Pura Besakih",
+"lat": -8.374368,
+"lon": 115.450936,
+"jenis": "wisata",
+"tingkat": "sedang",
+"ket": "Pura terbesar di Bali, di lereng gunung tertinggi pulau itu.",
+"id": 195
+},
+{
+"nama": "Taman Nasional Way Kambas",
+"lat": -4.917,
+"lon": 105.75,
+"jenis": "wisata",
+"tingkat": "sedang",
+"ket": "Pusat pelatihan gajah Sumatra.",
+"id": 196
+},
+{
+"nama": "Taman Nasional Tanjung Puting",
+"lat": -3.05,
+"lon": 111.95,
+"jenis": "wisata",
+"tingkat": "sedang",
+"ket": "Susur sungai dengan perahu klotok untuk melihat orang utan.",
+"id": 197
+},
+{
+"nama": "Banda Neira",
+"lat": -4.525,
+"lon": 129.87139,
+"jenis": "wisata",
+"tingkat": "sulit",
+"ket": "Pulau kecil pusat perdagangan pala zaman VOC.",
+"id": 198
+},
+{
+"nama": "Jam Gadang",
+"lat": -0.3052,
+"lon": 100.3696,
+"jenis": "wisata",
+"tingkat": "mudah",
+"ket": "Menara jam dengan atap bagonjong.",
+"id": 199
+},
+{
+"nama": "Istana Maimun",
+"lat": 3.575201,
+"lon": 98.683883,
+"jenis": "wisata",
+"tingkat": "sedang",
+"ket": "Istana Kesultanan Deli berwarna kuning.",
+"id": 200
+},
+{
+"nama": "Masjid Raya Baiturrahman",
+"lat": 5.55361,
+"lon": 95.317194,
+"jenis": "wisata",
+"tingkat": "sedang",
+"ket": "Masjid berkubah hitam yang selamat dari tsunami 2004.",
+"id": 201
+},
+{
+"nama": "Jembatan Ampera",
+"lat": -2.9917,
+"lon": 104.7635,
+"jenis": "wisata",
+"tingkat": "mudah",
+"ket": "Jembatan merah ikonik di atas Sungai Musi.",
+"id": 202
+},
+{
+"nama": "Danau Sentani",
+"lat": -2.61,
+"lon": 140.56,
+"jenis": "wisata",
+"tingkat": "sedang",
+"ket": "Danau berpulau-pulau dekat bandara ibu kota provinsi paling timur.",
+"id": 203
+},
+{
+"nama": "Situs Sangiran",
+"lat": -7.45,
+"lon": 110.833,
+"jenis": "wisata",
+"tingkat": "sulit",
+"ket": "Situs manusia purba Homo erectus.",
+"id": 204
+},
+{
+"nama": "Danau Toba",
+"lat": 2.68,
+"lon": 98.88,
+"jenis": "wisata",
+"tingkat": "mudah",
+"ket": "Danau vulkanik terbesar di dunia, dengan Pulau Samosir di tengahnya.",
+"id": 205
+},
+{
+"nama": "Labuan Bajo",
+"lat": -8.5,
+"lon": 119.883,
+"jenis": "wisata",
+"tingkat": "sedang",
+"ket": "Kota pelabuhan gerbang menuju Taman Nasional Komodo.",
+"id": 206
+},
+{
+"nama": "Nusa Penida",
+"lat": -8.73333,
+"lon": 115.53333,
+"jenis": "wisata",
+"tingkat": "sedang",
+"ket": "Pulau dengan tebing Kelingking berbentuk dinosaurus.",
+"id": 207
+},
+{
+"nama": "Danau Poso",
+"lat": -1.92444,
+"lon": 120.61667,
+"jenis": "wisata",
+"tingkat": "sulit",
+"ket": "Danau terbesar ketiga di Indonesia.",
+"id": 208
+},
+{
+"nama": "Lawang Sewu",
+"lat": -6.983925,
+"lon": 110.4106333,
+"jenis": "wisata",
+"tingkat": "sedang",
+"ket": "Gedung kereta api zaman Belanda yang terkenal dengan banyak pintunya.",
+"id": 209
+},
+{
+"nama": "Tugu Khatulistiwa",
+"lat": 0.001058,
+"lon": 109.3222,
+"jenis": "wisata",
+"tingkat": "mudah",
+"ket": "Tugu tepat di garis khatulistiwa.",
+"id": 210
+},
+{
+"nama": "Benteng Rotterdam",
+"lat": -5.13417,
+"lon": 119.40556,
+"jenis": "wisata",
+"tingkat": "sulit",
+"ket": "Benteng peninggalan Kerajaan Gowa dan VOC di tepi laut.",
+"id": 211
+},
+{
+"nama": "Taman Mini Indonesia Indah",
+"lat": -6.30167,
+"lon": 106.89667,
+"jenis": "wisata",
+"tingkat": "sedang",
+"ket": "Taman miniatur rumah adat seluruh provinsi.",
+"id": 212
+},
+{
+"nama": "Situs Trowulan",
+"lat": -7.5418889,
+"lon": 112.3909833,
+"jenis": "wisata",
+"tingkat": "sulit",
+"ket": "Bekas ibu kota Kerajaan Majapahit.",
+"id": 213
+},
+{
+"nama": "Kota Tua Jakarta",
+"lat": -6.132212,
+"lon": 106.811779,
+"jenis": "wisata",
+"tingkat": "sedang",
+"ket": "Kawasan bekas Batavia dengan Museum Fatahillah.",
+"id": 214
+},
+{
+"nama": "Kawah Ijen",
+"lat": -8.058,
+"lon": 114.242,
+"jenis": "wisata",
+"tingkat": "mudah",
+"ket": "Kawah berdanau asam dengan api biru di malam hari.",
+"id": 215
+},
+{
+"nama": "Danau Kelimutu",
+"lat": -8.77,
+"lon": 121.82,
+"jenis": "wisata",
+"tingkat": "mudah",
+"ket": "Tiga danau kawah yang warnanya bisa berubah.",
+"id": 216
+},
+{
+"nama": "Dataran Tinggi Dieng",
+"lat": -7.2,
+"lon": 109.92,
+"jenis": "wisata",
+"tingkat": "sedang",
+"ket": "Dataran tinggi dengan candi tua dan kawah berasap.",
+"id": 217
+},
+{
+"nama": "Pulau Weh",
+"lat": 5.82,
+"lon": 95.28,
+"jenis": "wisata",
+"tingkat": "sedang",
+"ket": "Pulau di titik paling barat Indonesia.",
+"id": 218
+},
+{
+"nama": "Rendang",
+"lat": -0.9492,
+"lon": 100.3543,
+"jenis": "kuliner",
+"tingkat": "mudah",
+"ket": "Daging dimasak lama dengan santan dan rempah sampai kering.",
+"asal": "Padang",
+"id": 219
+},
+{
+"nama": "Gudeg",
+"lat": -7.8014,
+"lon": 110.3647,
+"jenis": "kuliner",
+"tingkat": "mudah",
+"ket": "Nangka muda dimasak manis berjam-jam.",
+"asal": "Yogyakarta",
+"id": 220
+},
+{
+"nama": "Pempek",
+"lat": -2.9167,
+"lon": 104.7458,
+"jenis": "kuliner",
+"tingkat": "mudah",
+"ket": "Olahan ikan dan sagu dengan kuah cuka.",
+"asal": "Palembang",
+"id": 221
+},
+{
+"nama": "Soto Banjar",
+"lat": -3.3199,
+"lon": 114.5907,
+"jenis": "kuliner",
+"tingkat": "sedang",
+"ket": "Soto ayam berempah dengan perkedel dan ketupat.",
+"asal": "Banjarmasin",
+"id": 222
+},
+{
+"nama": "Coto",
+"lat": -5.1486,
+"lon": 119.4319,
+"jenis": "kuliner",
+"tingkat": "mudah",
+"ket": "Sup jeroan sapi berkuah kacang, dimakan dengan ketupat.",
+"asal": "Makassar",
+"id": 223
+},
+{
+"nama": "Konro",
+"lat": -5.1486,
+"lon": 119.4319,
+"jenis": "kuliner",
+"tingkat": "sedang",
+"ket": "Sup iga sapi berkuah hitam kluwek.",
+"asal": "Makassar",
+"id": 224
+},
+{
+"nama": "Rujak Cingur",
+"lat": -7.2492,
+"lon": 112.7508,
+"jenis": "kuliner",
+"tingkat": "sedang",
+"ket": "Rujak sayur dan buah dengan irisan moncong sapi dan bumbu petis.",
+"asal": "Surabaya",
+"id": 225
+},
+{
+"nama": "Lontong Balap",
+"lat": -7.2492,
+"lon": 112.7508,
+"jenis": "kuliner",
+"tingkat": "sedang",
+"ket": "Lontong, tauge, tahu, dan lentho dengan kuah.",
+"asal": "Surabaya",
+"id": 226
+},
+{
+"nama": "Mi Aceh",
+"lat": 5.5417,
+"lon": 95.3333,
+"jenis": "kuliner",
+"tingkat": "mudah",
+"ket": "Mi kuning tebal berbumbu kari pedas.",
+"asal": "Banda Aceh",
+"id": 227
+},
+{
+"nama": "Bika Ambon",
+"lat": 3.5833,
+"lon": 98.6667,
+"jenis": "kuliner",
+"tingkat": "sedang",
+"ket": "Kue kuning bersarang yang justru terkenal bukan dari Ambon.",
+"asal": "Medan",
+"id": 228
+},
+{
+"nama": "Lumpia",
+"lat": -6.9931,
+"lon": 110.4208,
+"jenis": "kuliner",
+"tingkat": "mudah",
+"ket": "Kulit tipis berisi rebung, telur, dan udang.",
+"asal": "Semarang",
+"id": 229
+},
+{
+"nama": "Kerak Telor",
+"lat": -6.2146,
+"lon": 106.8451,
+"jenis": "kuliner",
+"tingkat": "mudah",
+"ket": "Telur dan beras ketan dimasak di atas arang, ditaburi serundeng.",
+"asal": "Jakarta",
+"id": 230
+},
+{
+"nama": "Nasi Liwet",
+"lat": -7.5561,
+"lon": 110.8317,
+"jenis": "kuliner",
+"tingkat": "sedang",
+"ket": "Nasi gurih santan dengan suwiran ayam dan labu siam.",
+"asal": "Surakarta",
+"id": 231
+},
+{
+"nama": "Tahu Sumedang",
+"lat": -6.8586,
+"lon": 107.9164,
+"jenis": "kuliner",
+"tingkat": "sedang",
+"ket": "Tahu goreng yang kopong di dalamnya.",
+"asal": "Sumedang",
+"id": 232
+},
+{
+"nama": "Dodol Garut",
+"lat": -7.245,
+"lon": 107.921,
+"jenis": "kuliner",
+"tingkat": "sedang",
+"ket": "Penganan manis kenyal dari ketan dan gula aren.",
+"asal": "Garut",
+"id": 233
+},
+{
+"nama": "Soto Kudus",
+"lat": -6.8048,
+"lon": 110.8405,
+"jenis": "kuliner",
+"tingkat": "sulit",
+"ket": "Soto kerbau atau ayam dalam mangkuk kecil.",
+"asal": "Kudus",
+"id": 234
+},
+{
+"nama": "Mi Ongklok",
+"lat": -7.3589,
+"lon": 109.9031,
+"jenis": "kuliner",
+"tingkat": "sulit",
+"ket": "Mi berkuah kental dengan sate sapi, dari dataran tinggi.",
+"asal": "Wonosobo",
+"id": 235
+},
+{
+"nama": "Mendoan",
+"lat": -7.4214,
+"lon": 109.2344,
+"jenis": "kuliner",
+"tingkat": "sulit",
+"ket": "Tempe tipis digoreng setengah matang dengan tepung.",
+"asal": "Purwokerto",
+"id": 236
+},
+{
+"nama": "Empal Gentong",
+"lat": -6.7063,
+"lon": 108.557,
+"jenis": "kuliner",
+"tingkat": "sedang",
+"ket": "Gulai daging yang dimasak dalam gentong tanah liat.",
+"asal": "Cirebon",
+"id": 237
+},
+{
+"nama": "Nasi Jamblang",
+"lat": -6.7063,
+"lon": 108.557,
+"jenis": "kuliner",
+"tingkat": "sulit",
+"ket": "Nasi beralas daun jati dengan lauk prasmanan.",
+"asal": "Cirebon",
+"id": 238
+},
+{
+"nama": "Tinutuan (Bubur Manado)",
+"lat": 1.4822,
+"lon": 124.8489,
+"jenis": "kuliner",
+"tingkat": "sedang",
+"ket": "Bubur beras dengan labu, jagung, dan sayuran.",
+"asal": "Manado",
+"id": 239
+},
+{
+"nama": "Ayam Taliwang",
+"lat": -8.5833,
+"lon": 116.1167,
+"jenis": "kuliner",
+"tingkat": "sedang",
+"ket": "Ayam kampung bakar pedas dari Pulau Lombok.",
+"asal": "Mataram",
+"id": 240
+},
+{
+"nama": "Se'i",
+"lat": -10.1708,
+"lon": 123.6069,
+"jenis": "kuliner",
+"tingkat": "sedang",
+"ket": "Daging asap yang diiris tipis-tipis.",
+"asal": "Kupang",
+"id": 241
+},
+{
+"nama": "Nasi Krawu",
+"lat": -7.1539,
+"lon": 112.6561,
+"jenis": "kuliner",
+"tingkat": "sulit",
+"ket": "Nasi dengan suwiran daging sapi dan serundeng.",
+"asal": "Gresik",
+"id": 242
+},
+{
+"nama": "Soto Lamongan",
+"lat": -7.1167,
+"lon": 112.4167,
+"jenis": "kuliner",
+"tingkat": "sedang",
+"ket": "Soto ayam bening dengan taburan koya.",
+"asal": "Lamongan",
+"id": 243
+},
+{
+"nama": "Bakso Malang",
+"lat": -7.9797,
+"lon": 112.6304,
+"jenis": "kuliner",
+"tingkat": "mudah",
+"ket": "Bakso dengan pangsit goreng, tahu, dan siomay.",
+"asal": "Malang",
+"id": 244
+},
+{
+"nama": "Sate Ponorogo",
+"lat": -7.8685,
+"lon": 111.462,
+"jenis": "kuliner",
+"tingkat": "sulit",
+"ket": "Sate ayam fillet panjang dengan bumbu kacang manis.",
+"asal": "Ponorogo",
+"id": 245
+},
+{
+"nama": "Pecel Madiun",
+"lat": -7.6298,
+"lon": 111.5239,
+"jenis": "kuliner",
+"tingkat": "sedang",
+"ket": "Sayur rebus bersiram sambal kacang, dengan peyek.",
+"asal": "Madiun",
+"id": 246
+},
+{
+"nama": "Kapurung",
+"lat": -2.9925,
+"lon": 120.1969,
+"jenis": "kuliner",
+"tingkat": "sulit",
+"ket": "Bola-bola sagu dalam kuah ikan dan sayur.",
+"asal": "Palopo",
+"id": 247
+},
+{
+"nama": "Sate Maranggi",
+"lat": -6.5569,
+"lon": 107.4433,
+"jenis": "kuliner",
+"tingkat": "sulit",
+"ket": "Sate sapi berbumbu ketumbar, dimakan dengan sambal oncom atau tomat.",
+"asal": "Purwakarta",
+"id": 248
+},
+{
+"nama": "Asinan Bogor",
+"lat": -6.5944,
+"lon": 106.7892,
+"jenis": "kuliner",
+"tingkat": "sedang",
+"ket": "Buah dan sayur dalam kuah cuka pedas manis.",
+"asal": "Bogor",
+"id": 249
+},
+{
+"nama": "Nasi Gandul",
+"lat": -6.7559,
+"lon": 111.038,
+"jenis": "kuliner",
+"tingkat": "sulit",
+"ket": "Nasi beralas daun pisang dengan kuah daging manis gurih.",
+"asal": "Pati",
+"id": 250
+},
+{
+"nama": "Kopi Gayo",
+"lat": 4.6264,
+"lon": 96.8475,
+"jenis": "kuliner",
+"tingkat": "sulit",
+"ket": "Kopi arabika dari dataran tinggi di sekitar Danau Laut Tawar.",
+"asal": "Takengon",
+"id": 251
+},
+{
+"nama": "Mi Belitung",
+"lat": -2.7335,
+"lon": 107.6348,
+"jenis": "kuliner",
+"tingkat": "sulit",
+"ket": "Mi kuning dengan kuah udang kental.",
+"asal": "Tanjung Pandan",
+"id": 252
+}
+]

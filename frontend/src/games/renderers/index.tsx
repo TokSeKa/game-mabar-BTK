@@ -35,6 +35,21 @@ import { RNekat7 } from './nekat7';
 import { RLudo } from './ludo';
 import { RCoret } from './coret';
 import { RTebakCoretan } from './tebakcoretan';
+import { RRel } from './rel';
+import { RBalok } from './balok';
+import { RTitik } from './titik';
+import { RCatur } from './catur';
+import { RCongklak } from './congklak';
+import { RKetik } from './ketik';
+import { RUbin } from './ubin';
+import { RKuis } from './kuis';
+import { RFrekuensi } from './frekuensi';
+import { RPinang } from './pinang';
+import { RSehati } from './sehati';
+import { RRemi, tulis as tulisKartu } from './remi';
+import { RSerigala } from './serigala';
+import { RArus } from './arus';
+import { RBom } from './bom';
 
 export type { RenderProps } from './common';
 
@@ -102,6 +117,21 @@ const RENDERERS: Record<string, ComponentType<RenderProps>> = {
   ludo: RLudo,
   coret: RCoret,
   tebakcoretan: RTebakCoretan,
+  bom: RBom,
+  arus: RArus,
+  serigala: RSerigala,
+  remi: RRemi,
+  sehati: RSehati,
+  pinang: RPinang,
+  frekuensi: RFrekuensi,
+  kuis: RKuis,
+  ubin: RUbin,
+  ketik: RKetik,
+  congklak: RCongklak,
+  catur: RCatur,
+  titik: RTitik,
+  balok: RBalok,
+  rel: RRel,
 };
 
 export function rendererFor(gid: string): ComponentType<RenderProps> {
@@ -145,6 +175,38 @@ export function describeAction(a: any): string {
     if ('gambar' in a) return 'gambar dikirim';
     if ('ops_dari' in a) return 'coretan';
     if ('suka' in a) return `${(a.suka ?? []).length} ❤️ dikirim`;
+    if ('potong' in a && 'nilai' in a) return `potong: ${a.nilai}`;
+    if (Array.isArray(a.keluar)) return `keluar ${a.keluar.length} kartu`;
+    if (a.siap === true) return 'siap';
+    if (a.taruh === true) return 'taruh';
+    if (typeof a.langkah === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(a.langkah)) return `langkah ${a.langkah}${a.remis === 'tawar' ? ' + tawar remis' : ''}`;
+    if (a.remis === 'tawar' || a.remis === 'terima' || a.remis === 'tolak') return `${a.remis} remis`;
+    if (a.menyerah === true) return 'menyerah';
+    if (typeof a.klaim === 'number' && a.bayar) return `klaim jalur ${a.klaim} (${Object.entries(a.bayar).map(([w, n]) => `${n} ${w}`).join(', ')})`;
+    if (a.ambil === 'tumpukan') return 'ambil kartu tumpukan';
+    if (typeof a.ambil === 'number' && Object.keys(a).length === 1) return `ambil kartu terbuka ${a.ambil + 1}`;
+    if (Array.isArray(a.simpan)) return `simpan ${a.simpan.length} tiket`;
+    if ('titik' in a && Object.keys(a).length === 1) return a.titik ? `pin ${a.titik[0]}, ${a.titik[1]}` : 'tidak menaruh pin';
+    if (typeof a.lubang === 'number' && Object.keys(a).length === 1) return `lubang ${a.lubang + 1}`;
+    if (typeof a.maju === 'number' && 'ms' in a) return `${a.maju} huruf`;
+    if (typeof a.selesai === 'number' && 'ketik' in a) return 'selesai mengetik';
+    if ('dari' in a && 'warna' in a && 'ke' in a) return `ambil ubin → ${a.ke === 'lantai' ? 'lantai' : `baris ${Number(a.ke) + 1}`}`;
+    if ('jawab' in a && 'ms' in a) return a.jawab == null ? 'tidak menjawab' : `pilihan ${['▲', '◆', '●', '■'][a.jawab] ?? a.jawab}`;
+    if (typeof a.geser === 'number' && Object.keys(a).length === 1) return `jarum ${a.geser}`;
+    if (a.kunci === true && Object.keys(a).length === 1) return 'kunci';
+    if ('arah' in a && (a.arah === 'kiri' || a.arah === 'kanan' || a.arah === null) && Object.keys(a).length === 1) return a.arah ?? 'tidak menebak';
+    if (typeof a.petunjuk === 'string') return `petunjuk “${a.petunjuk}”`;
+    if (Array.isArray(a.pilih) && a.pilih.every((x: unknown) => typeof x === 'number') && a.pilih.length <= 2 && Object.keys(a).length === 1) return `panjat ${a.pilih.join(' + ')}`;
+    if (a.berhenti === true) return 'berhenti';
+    if (a.lanjut === true) return 'lanjut';
+    if (a.lempar === true) return 'lempar dadu';
+    if (a.fokus === true) return '✋ fokus';
+    if (typeof a.bintang === 'boolean') return a.bintang ? '⭐ setuju bintang' : 'tolak bintang';
+    if (a.tidur === true || 'intip' in a || 'lihat_pemain' in a || 'lihat_tengah' in a || 'curi' in a || ('tengah' in a && typeof a.tengah === 'number') || ('tukar' in a && Object.keys(a).length === 1)) return 'aksi malam';
+    if (a.lewat === true) return 'lewat';
+    if (typeof a.main === 'string' && a.main.length === 2) return 'main kartu';
+    if ('sendiri' in a) return `potong sendiri ${a.sendiri}`;
+    if ('jawab' in a) return a.jawab ? `“${a.jawab}”` : '(kosong)';
     if ('gerak' in a) return `jalankan bidak ${Number(a.gerak) + 1}`;
     if ('keping' in a) return `keping ${a.keping} dipasang`;
     if ('petak' in a) return `petak ${Array.isArray(a.petak) ? `${a.petak[1] + 1}${'ABCDEFGHI'[a.petak[0]]}` : a.petak}`;
@@ -426,6 +488,89 @@ export function describeEvent(e: any): string | null {
     case 'tc_benar': return `🎉 ${e.nama} menebak! (+${e.poin})`;
     case 'tc_kata': return `🖍️ Katanya “${e.kata}” (${e.benar}/${e.dari} menebak)`;
     case 'tc_selesai': return '🏁 Semua giliran selesai';
+    case 'bm_info': return null;
+    case 'bm_potong': return `✂️ ${e.dari} → kabel ${e.ke} ke-${e.idx + 1} "${e.nilai}": ${e.benar ? 'benar ✅' : `salah ❌ (aslinya ${e.kabel})`}`;
+    case 'bm_sendiri': return `✂️ ${e.nama} memotong sendiri semua kabel ${e.nilai}`;
+    case 'bm_merah': return `🟥 ${e.nama} membuka kabel merah`;
+    case 'bm_ledak': return `💥 BOOM! ${e.sebab}`;
+    case 'bm_menang': return '🎉 Bom berhasil dijinakkan!';
+    case 'ia_ronde': return `🐑 Ronde ${e.ronde}: ${e.soal} (juri ${e.juri})`;
+    case 'ia_rapikan': return null;
+    case 'ia_gabung': return `🔗 ${e.juri} menggabung “${e.b}” ke “${e.a}”`;
+    case 'ia_pisah': return `✂️ ${e.juri} memisahkan jawaban ${e.nama}`;
+    case 'ia_hasil': return e.menang ? `🐑 Mayoritas: “${e.menang}” (${e.jumlah} orang, +1)` : `🐑 Tidak ada mayoritas tunggal${e.seri ? ' (seri)' : ''}`;
+    case 'ia_kambing': return `🐐 Kambing pindah ke ${e.nama}`;
+    case 'ia_akhir': return `🏆 ${e.pemenang} menang Ikut Arus`;
+    case 'sg_malam': return `🌙 Malam ${e.malam} dimulai: lihat kartumu`;
+    case 'sg_siang': return `☀️ Siang: diskusi di Discord, lalu voting`;
+    case 'sg_vote': return e.mati.length ? `💀 Mati: ${e.mati.join(', ')}` : '🗳️ Tidak ada yang mati';
+    case 'sg_menang': return e.tim.length ? `🏅 Menang: ${e.pemenang.join(', ')}` : 'Tidak ada yang menang malam ini';
+    case 'rm_mulai': return `🂡 Ronde ${e.ronde} dimulai`;
+    case 'rm_keluar': return `🂡 ${e.p}: ${e.label}`;
+    case 'rm_lewat': return `${e.p} lewat`;
+    case 'rm_bersih': return `🧹 Semua lewat: ${e.p} bebas membuka`;
+    case 'rm_ambil': return e.kartu ? `${e.p} mengambil buangan` : `${e.p} mengambil dari tumpukan`;
+    case 'rm_buang': return `${e.p} membuang ${tulisKartu(e.kartu)}${e.ketuk ? ' dan ✊ mengetuk' : ''}`;
+    case 'rm_41': return `🎯 ${e.p} mendapat 41!`;
+    case 'rm_main': return `${e.p} main ${tulisKartu(e.kartu)}`;
+    case 'rm_cangkul': return `⛏️ ${e.p} mencangkul ${e.jumlah} kartu`;
+    case 'rm_trik': return `${e.p} menang trik`;
+    case 'rm_habis': return `🏁 ${e.p} habis kartu (peringkat ${e.peringkat})`;
+    case 'rm_ronde': return `🏆 Ronde ${e.ronde} selesai: ${e.pemenang}`;
+    case 'rm_akhir': return '🏁 Game selesai';
+    case 'sh_mulai_level': return `🃏 Level ${e.level}: semua tekan Siap`;
+    case 'sh_main': return `▶ Level ${e.level} dimulai`;
+    case 'sh_taruh': return `${e.p} menaruh ${e.kartu}`;
+    case 'sh_salah': return `💥 ${e.p} menaruh ${e.kartu}, padahal ada ${e.dibuang.map((x: any) => x.kartu).join(', ')} (nyawa ${e.nyawa})`;
+    case 'sh_usul': return `⭐ ${e.p} mengusulkan bintang (${e.setuju}/${e.perlu})`;
+    case 'sh_tolak': return `${e.p} menolak bintang`;
+    case 'sh_bintang': return `⭐ Bintang dipakai: ${e.dibuang.map((x: any) => `${x.p} ${x.kartu}`).join(', ')}`;
+    case 'sh_fokus': return `✋ ${e.p} minta fokus`;
+    case 'sh_level': return `🎉 Level ${e.level} selesai${e.bonus === 'bintang' ? ' (+⭐)' : e.bonus === 'nyawa' ? ' (+❤️)' : ''}`;
+    case 'sh_akhir': return e.menang ? '🏆 Tim menang!' : `💔 Nyawa habis di level ${e.level + 1}`;
+    case 'pp_lempar': return `🎲 ${e.p} melempar ${e.dadu.join('-')}`;
+    case 'pp_pilih': return `🎋 ${e.p} memanjat ${e.pilih.join(' + ')}`;
+    case 'pp_jatuh': return `🫠 ${e.p} jatuh! Kemajuan giliran hilang`;
+    case 'pp_berhenti': return e.tiang.length ? `🏁 ${e.p} berhenti dan menguasai tiang ${e.tiang.join(', ')}` : `✋ ${e.p} berhenti`;
+    case 'pp_menang': return `🏆 ${e.p} menguasai 3 tiang!`;
+    case 'fq_ronde': return `📻 Ronde ${e.ronde}: ${e.pemberi} memberi petunjuk (${e.skala[0]} ↔ ${e.skala[1]})`;
+    case 'fq_petunjuk': return `🎙️ ${e.p}: “${e.petunjuk}”`;
+    case 'fq_kunci': return `🔒 ${e.p} mengunci jarum di ${e.jarum}`;
+    case 'fq_buka': return `🎯 Target ${e.target}, jarum ${e.jarum}: +${e.poin}${e.arah_benar ? ' (lawan benar +1)' : ''}`;
+    case 'fq_akhir': return e.menang == null ? `🏁 Selesai: ${e.skor_tim.join(' – ')}` : e.menang ? '🏆 Tim menang!' : '🏁 Belum sefrekuensi…';
+    case 'kz_hasil': return `✅ Soal ${e.no}: jawabannya “${e.jawaban}” (${e.benar}/${e.dari} benar)`;
+    case 'kz_soal': return `⚡ Soal ${e.no}`;
+    case 'kz_akhir': return '🏁 Kuis selesai';
+    case 'ub_ronde': return `🏯 Ronde ${e.ronde}: pabrik diisi ulang`;
+    case 'ub_ambil': return `${e.p}: ${e.jumlah} ${e.motif} dari ${e.dari} ke ${e.ke}${e.jatuh && e.ke !== 'lantai' ? ` (${e.jatuh} jatuh)` : ''}`;
+    case 'ub_akhir_ronde': return `🧱 Ronde ${e.ronde} selesai: ${Object.entries(e.skor).map(([k, x]) => `${k} ${x}`).join(', ')}`;
+    case 'ub_selesai': return `🏁 Skor akhir: ${Object.entries(e.skor).map(([k, x]) => `${k} ${x}`).join(', ')}`;
+    case 'kt_ronde': return `⌨️ Ronde ${e.ronde}: semua tekan Siap`;
+    case 'kt_mulai': return `🏁 Ronde ${e.ronde} dimulai!`;
+    case 'kt_finis': return `🏁 ${e.p} selesai (${e.kpm} KPM)`;
+    case 'kt_hasil': return `🏆 Ronde ${e.ronde}: ${e.juara} tercepat (${e.kpm} KPM)`;
+    case 'kt_akhir': return '🏁 Balapan selesai';
+    case 'ck_main': return `🛶 ${e.p}: lubang ${e.lubang}${e.berantai ? `, berantai ${e.berantai}×` : ''}${e.akhir === 'lumbung' ? ', main lagi' : e.akhir === 'tembak' ? ', tembak!' : ''} (+${e.dapat})`;
+    case 'ck_selesai': return `🏁 Selesai: total ${e.lumbung.join(' – ')}`;
+    case 'ck_ronde': return `🛶 Ronde ${e.ronde} selesai: ${e.lumbung.join(' – ')}`;
+    case 'ct_langkah': return `♟️ ${e.p}: ${e.san}`;
+    case 'ct_akhir': return e.pemenang ? `🏆 ${e.pemenang} menang (${e.teks ?? e.cara})` : `🤝 ${e.teks ?? `remis (${e.cara})`}`;
+    case 'ct_remis': return e.jawab === 'tawar' ? `🤝 ${e.p} menawarkan remis` : e.jawab === 'terima' ? `🤝 ${e.p} menerima remis` : `✋ ${e.p} menolak remis`;
+    case 'tt_hasil': return `📍 Ronde ${e.no}: ${e.nama}${e.asal ? ` (${e.asal})` : ''}${e.terdekat ? ` · terdekat ${e.terdekat} (${Math.round(e.jarak)} km)` : ''}`;
+    case 'tt_ronde': return `📍 Ronde ${e.no}: ${e.petunjuk}`;
+    case 'tt_akhir': return '🏁 Semua ronde selesai';
+    case 'br_serang': return `🧱 ${e.dari} mengirim ${e.baris} baris sampah ke ${e.ke}`;
+    case 'br_empat': return `💥 ${e.p} menghapus 4 baris sekaligus!`;
+    case 'br_kalah': return `💀 ${e.p} kalah (${e.sisa} bertahan)`;
+    case 'br_akhir': return e.juara ? `🏆 ${e.juara} bertahan paling akhir` : '🏁 Permainan selesai';
+    case 'rl_mulai': return `🚂 Tiket awal sudah dipilih. ${e.p} jalan duluan`;
+    case 'rl_ambil': return `🂠 ${e.p} mengambil ${e.kartu ? `kartu ${e.kartu} terbuka` : 'kartu dari tumpukan'}`;
+    case 'rl_klaim': return `🚂 ${e.p} mengklaim ${e.a}–${e.b} (${e.panjang} gerbong, +${e.poin})`;
+    case 'rl_tiket': return `🎫 ${e.p} mengambil ${e.jumlah} tiket`;
+    case 'rl_simpan': return `🎫 ${e.p} menyimpan ${e.jumlah} tiket`;
+    case 'rl_lewat': return `⏭️ ${e.p} lewat`;
+    case 'rl_terakhir': return `⏰ Gerbong ${e.p} tinggal ≤ 2: putaran terakhir!`;
+    case 'rl_akhir': return '🏁 Permainan selesai, tiket dibuka';
     case 'dp_hasil': return `🗺️ Hasil ${e.label}${e.terusir?.length ? ` · terusir: ${e.terusir.join(', ')}` : ''}`;
     case 'dp_akhir': return `🏆 ${(e.pemenang ?? []).join(' & ')} menang Diplomasi Nusantara (${e.sebab})`;
     case 'kd_info': return `👑 ${e.teks}`;

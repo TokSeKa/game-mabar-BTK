@@ -59,6 +59,8 @@ export interface GameMeta {
   bot?: boolean;
   /** true: bar sisa waktu room disembunyikan (game tebak waktu: bar itu bisa dipakai sebagai jam) */
   sembunyi_timer?: boolean;
+  /** game kerja sama (tag "Kerja sama" di hub, tidak masuk liga) */
+  koop?: boolean;
   /** game real-time: lama satu langkah (ms) */
   detak_ms?: number | null;
   /** Robot Tarung: katalog komponen & contoh rakitan */
@@ -128,6 +130,10 @@ export interface ResultData {
   skor: number[];
   label_skor: string;
   pemenang: number;
+  /** game kerja sama: semua kursi menang/kalah bersama */
+  koop?: boolean;
+  menang?: boolean;
+  skor_tim?: number;
 }
 
 export interface Frame {

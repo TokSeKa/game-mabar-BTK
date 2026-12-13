@@ -4,7 +4,7 @@ Satu server, tiga pintu masuk di halaman depan:
 
 | Pintu | Isi | Alamat |
 |---|---|---|
-| **Arena Mabar** | 40 game main bareng. Setiap kursi boleh manusia atau bot (kecuali game khusus manusia), boleh dicampur. | `#main` |
+| **Arena Mabar** | 55 game main bareng. Setiap kursi boleh manusia atau bot (kecuali game khusus manusia), boleh dicampur. | `#main` |
 | **Suit Bot Arena** | Adu bot batu-gunting-kertas dengan editor blok/Python, replay animasi, turnamen, liga. | `#suit` |
 | **Kilas Pasar** | Simulasi trading dengan candle asli kripto & saham. | `#pasar` |
 
@@ -51,7 +51,22 @@ Isi dokumen:
   [Nekat 7](#37-nekat-7) ·
   [Ludo & Ular Tangga](#38-ludo--ular-tangga) ·
   [Coret Berantai](#39-coret-berantai) ·
-  [Tebak Coretan](#40-tebak-coretan)
+  [Tebak Coretan](#40-tebak-coretan) ·
+  [Jinakkan Bom](#41-jinakkan-bom) ·
+  [Ikut Arus](#42-ikut-arus) ·
+  [Serigala Semalam](#43-serigala-semalam) ·
+  [Kartu Remi Nusantara](#44-kartu-remi-nusantara) ·
+  [Sehati](#45-sehati) ·
+  [Panjat Pinang](#46-panjat-pinang) ·
+  [Satu Frekuensi](#47-satu-frekuensi) ·
+  [Kuis Kilat](#48-kuis-kilat) ·
+  [Ubin Keraton](#49-ubin-keraton) ·
+  [Adu Ketik](#50-adu-ketik) ·
+  [Congklak](#51-congklak) ·
+  [Catur](#52-catur) ·
+  [Tebak Titik Nusantara](#53-tebak-titik-nusantara) ·
+  [Balok Runtuh](#54-balok-runtuh) ·
+  [Rel Nusantara](#55-rel-nusantara)
 - [Suit Bot Arena](#suit-bot-arena)
 - [Kilas Pasar](#kilas-pasar)
 
@@ -86,6 +101,12 @@ game lain. Room kembali ke lobby dengan aturan & waktu **bawaan game baru**; kod
 - Kalau kursi melebihi batas pemain game baru, kursi **yang terakhir duduk** dilepas dan pemiliknya jadi penonton. Pemilih
   game menandai game yang tidak muat, dan host dikonfirmasi dulu sebelum ada kursi yang dilepas atau bot yang dihapus.
 - Klasemen sesi menjumlahkan semua match lintas game (poin = jumlah pemain yang kamu kalahkan di tiap match).
+
+### Game kerja sama
+
+Game bertanda **🤝 Kerja sama** (misalnya Jinakkan Bom) dimainkan satu tim melawan permainan: semua pemain **menang atau kalah
+bersama**. Layar hasil menampilkan "Tim menang! 🎉" atau "Gagal… 💥". Hasilnya **tidak masuk liga/ELO**; di klasemen sesi, kalau
+menang semua pemain mendapat poin setara juara (jumlah pemain − 1) dan +1 juara, kalau kalah 0 poin.
 
 ### Kursi: manusia, bot, atau campur
 
@@ -141,6 +162,10 @@ Setiap game punya banyak pengaturan selain jumlah ronde/pemain. Di lobby, host m
   pengaturanmu sendiri di browser ini untuk dipakai lagi.
 - Semua pemain melihat **Aturan aktif**: daftar chip pengaturan yang berbeda dari bawaan, di lobby dan selama match, jadi tidak ada aturan
   tersembunyi. Yang dirahasiakan hanya *isinya* (misalnya tawaran lawan), bukan aturannya.
+- Game kata/obrolan (Ikut Arus, Coret Berantai, Tebak Coretan, Tebak Gambar, Satu Frekuensi, Sandi Kata, Undercover, Serigala
+  Semalam), game ketangkasan & rasa waktu (Rasa Waktu, Tembak Jitu, Hitung Uang, Adu Ketik, Sehati, Balok Runtuh), Kuis Kilat, dan
+  Tebak Titik Nusantara sengaja
+  **tanpa bot**: bot di sana hanya bisa ngawur, sempurna, atau curang melihat kunci jawaban.
 - Bot mendapat informasi yang sama dengan manusia di kursi itu: yang dirahasiakan berisi `None` di `info()`, dan fungsi bantu yang
   membutuhkan info rahasia juga mengembalikan `None`. Keacakan opsi kejutan tetap milik game (dari seed), bukan bot.
 - Setelah match semua rahasia dibuka. Di replay ada pilihan **Sudut pandang**: *Semua rahasia terbuka*, *Penonton (berkabut)*, atau
@@ -561,7 +586,8 @@ sah terdekat, **tebakan lawan rahasia** (setelah ronde hanya rata-rata/median, t
 
 ## 23. Susun (Angka & Kata)
 
-**2–4 pemain · bergiliran · khusus manusia**
+**2–4 pemain · bergiliran · bisa lawan bot** (Skor Tertinggi, Banyak Keping, Hemat Kosong; pencari langkahnya
+terbatas: kata/persamaan dari rak atau yang menyilang satu keping papan, jadi bot ini lawan latihan, bukan juara turnamen)
 
 Susun keping di papan 15×15 seperti teka-teki silang. Tiap giliran pasang 1 keping atau lebih dalam satu baris/kolom tanpa
 celah, menempel keping yang sudah ada (langkah pertama menutupi bintang di tengah). Semua deret yang terbentuk harus sah.
@@ -619,7 +645,7 @@ Game tebak kata sosial untuk 3–12 orang (khusus manusia), paling seru sambil v
 
 ## 25. Buka Tirai
 
-Pesta kuis ala acara TV *Super Deal* untuk 2–10 orang (khusus manusia). Nilai hadiah terbanyak menang.
+Pesta kuis ala acara TV *Super Deal* untuk 2–10 orang (bisa lawan bot: Main Aman, Hitung Nilai, Nekat). Nilai hadiah terbanyak menang.
 
 - **Pilih tirai**: tiap ronde semua pemain diam-diam memilih satu tirai (jumlah tirai = pemain + 1, 3–6). Isinya hadiah besar
   (motor, umrah, emas, kadang **mobil**), hadiah sedang/kecil, atau **ZONK** (pisang, sandal jepit, ember, ...). Daftar hadiah
@@ -634,7 +660,7 @@ Pesta kuis ala acara TV *Super Deal* untuk 2–10 orang (khusus manusia). Nilai 
 
 ## 26. Dadu Bohong
 
-Game gertakan ala *Liar's Dice / Perudo* untuk 2–8 orang (khusus manusia). Pemain terakhir yang masih punya dadu menang.
+Game gertakan ala *Liar's Dice / Perudo* untuk 2–8 orang (bisa lawan bot: Hitung Peluang, Jujur, Penggertak). Pemain terakhir yang masih punya dadu menang.
 
 - **Ronde**: semua dadu dikocok; kamu hanya melihat dadumu sendiri. Bergiliran menawar **"minimal N dadu angka F di meja"**
   (dihitung dari dadu semua pemain). Tawaran berikutnya harus lebih tinggi: jumlah lebih banyak, atau jumlah sama dengan
@@ -648,7 +674,7 @@ Game gertakan ala *Liar's Dice / Perudo* untuk 2–8 orang (khusus manusia). Pem
 
 ## 27. Kudeta
 
-Game gertakan ala *Coup* untuk 2–6 orang (khusus manusia). Tiap pemain memegang **2 kartu peran rahasia**; kehilangan kartu
+Game gertakan ala *Coup* untuk 2–6 orang (bisa lawan bot: Jujur, Pembohong, Penantang). Tiap pemain memegang **2 kartu peran rahasia**; kehilangan kartu
 berarti kartunya dibuka, dua-duanya terbuka = keluar. Pemain terakhir menang.
 
 - **Aksi umum**: Pendapatan +1 koin, Bantuan asing +2 (bisa diblok), **Kudeta** bayar 7 (lawan kehilangan 1 kartu, wajib
@@ -678,7 +704,7 @@ Game tebak kata beregu ala *Codenames* untuk 4–12 orang (khusus manusia): **Ti
 
 ## 29. Rebutan Lauk
 
-Draft kartu makanan ala *Sushi Go* untuk 2–8 orang (khusus manusia). Skor terbanyak setelah 3 ronde menang.
+Draft kartu makanan ala *Sushi Go* untuk 2–8 orang (bisa lawan bot: Serakah, Perencana, Kolektor Set). Skor terbanyak setelah 3 ronde menang.
 
 - **Tiap giliran** semua pemain diam-diam mengambil 1 kartu dari tangannya, lalu tangan dioper ke tetangga (ronde ganjil ke
   kanan, genap ke kiri). Ronde selesai saat tangan habis. Jumlah kartu menyesuaikan jumlah pemain dan ronde.
@@ -690,7 +716,7 @@ Draft kartu makanan ala *Sushi Go* untuk 2–8 orang (khusus manusia). Skor terb
 
 ## 30. Adu Pagar
 
-Balapan taktik ala *Quoridor* untuk 2–4 orang (khusus manusia) di papan 9×9. Yang pertama mencapai sisi seberang menang.
+Balapan taktik ala *Quoridor* untuk 2–4 orang (bisa lawan bot: Pelari, Penghadang, Seimbang) di papan 9×9. Yang pertama mencapai sisi seberang menang.
 
 - **Tiap giliran** pilih satu: **melangkah** 1 kotak (boleh **melompati** bidak lawan; kalau di belakangnya pagar atau tepi
   papan, boleh serong ke sampingnya), atau **memasang pagar** sepanjang 2 kotak, mendatar atau tegak.
@@ -702,7 +728,7 @@ Balapan taktik ala *Quoridor* untuk 2–4 orang (khusus manusia) di papan 9×9. 
 
 ## 31. Dewan Rahasia
 
-Game deduksi sosial untuk 5–10 orang (khusus manusia), **diadaptasi dari *Secret Hitler*** karya Goat, Wolf & Cabbage
+Game deduksi sosial untuk 5–10 orang (bot bisa menggenapi kursi: Setia, Waspada, Licik), **diadaptasi dari *Secret Hitler*** karya Goat, Wolf & Cabbage
 (lisensi [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)) dengan tema netral: **Warga Jujur** melawan
 **Sindikat** yang dipimpin **Bos** yang menyamar. Karena lisensinya, game ini tidak boleh dipakai untuk tujuan komersial.
 
@@ -719,7 +745,7 @@ Game deduksi sosial untuk 5–10 orang (khusus manusia), **diadaptasi dari *Secr
 
 ## 32. Blok Wilayah
 
-Game wilayah ala *Blokus* untuk 2–4 orang (khusus manusia). Kotak terpasang terbanyak menang.
+Game wilayah ala *Blokus* untuk 2–4 orang (bisa lawan bot: Besar Dulu, Penghadang, Ekspansi). Kotak terpasang terbanyak menang.
 
 - Tiap pemain punya **21 keping** poliomino (1–5 kotak, total 89). Bergiliran memasang 1 keping; keping bisa **diputar** dan
   **dibalik**; ketuk papan untuk pratinjau (merah = tidak sah), ketuk lagi untuk memasang.
@@ -731,7 +757,7 @@ Game wilayah ala *Blokus* untuk 2–4 orang (khusus manusia). Kotak terpasang te
 
 ## 33. Saham Gorengan
 
-Game saham ala *Acquire* untuk 2–6 orang (khusus manusia). Uang terbanyak di akhir game menang.
+Game saham ala *Acquire* untuk 2–6 orang (bisa lawan bot: Investor, Pendiri, Hemat). Uang terbanyak di akhir game menang.
 
 - **Giliranmu**: pasang 1 petak dari tangan di papan 12×9 → beli sampai 3 saham perusahaan yang sudah berdiri → ambil petak
   baru.
@@ -746,7 +772,7 @@ Game saham ala *Acquire* untuk 2–6 orang (khusus manusia). Uang terbanyak di a
 
 ## 34. Pulau Rempah
 
-Game membangun & berdagang ala *Catan* untuk 2–4 orang (khusus manusia). Yang pertama mencapai **10 poin** menang (bisa
+Game membangun & berdagang ala *Catan* untuk 2–4 orang (bisa lawan bot: Pembangun, Kota Dulu, Penjelajah). Yang pertama mencapai **10 poin** menang (bisa
 diatur 5–15).
 
 - **Poin**: desa 1, kota 2, jalan terpanjang (5+) 2, pasukan terbesar (3+ ksatria) 2, kartu poin 1.
@@ -762,7 +788,7 @@ diatur 5–15).
 
 ## 35. Diplomasi Nusantara
 
-Game perang tanpa dadu ala *Diplomacy* untuk 2–7 orang (khusus manusia). Tiap pemain memimpin satu kerajaan (Majapahit,
+Game perang tanpa dadu ala *Diplomacy* untuk 2–7 orang (bisa lawan bot tanpa negosiasi: Ekspansi, Bertahan, Penyerang). Tiap pemain memimpin satu kerajaan (Majapahit,
 Sriwijaya, Gowa, Kutai, Ternate, Aceh, Mataram, diundi) di peta 43 wilayah dengan 23 **pusat logistik** ★.
 
 - **Tujuan**: kuasai mayoritas pusat logistik (12 dari 23), atau terbanyak saat batas tahun (bawaan 8 tahun, bisa 2–30).
@@ -881,6 +907,269 @@ Gaya *skribbl.io*, 2–12 pemain, khusus manusia. Bedanya dengan Tebak Gambar: d
 - Tiap pemain jadi penggambar **2 kali** (1–3). Bank ±470 kata benda/kerja yang mudah digambar + **kata kustom** host (satu per baris;
   opsi hanya kata kustom). Kanvasnya sama dengan Coret Berantai. Galeri semua gambar muncul di hasil akhir.
 - Game berdetak (0,3 detik per langkah, server yang menghitung waktu), jadi gambar tampil hampir langsung di layar penebak.
+
+## 41. Jinakkan Bom
+
+Gaya *Bomb Busters*, 2–5 pemain, **kerja sama**, bot boleh jadi rekan tim (Perkiraan, Ikut Saran, Dari Pinggir). Semua pemain menang atau kalah bersama; hasilnya tidak masuk
+liga, dan di klasemen sesi menang = semua dapat poin juara.
+
+- **Kabel**: biru bernilai 1–12 (masing-masing 4), plus kuning (nilai x,1) dan merah (nilai x,5) sesuai **tingkat**: Latihan (0
+  kuning, 0 merah, 8 kesalahan), Normal (2, 1, 6), Sulit (4, 2, 5), Neraka (4, 3, 4). Semua kabel dibagi rata (sisanya ke pemain
+  pertama); rak tiap pemain **urut naik** dan hanya terlihat oleh pemiliknya.
+- **Awal**: semua serentak memasang 1 **token info** di salah satu kabel birunya (30 detik; waktu habis = kabel biru paling kiri).
+- **Giliran** urut kursi: **Potong Berdua** (ketuk kabel teman, pilih nilai yang kamu punya; kabel kuning disebut "kuning"),
+  **Potong Sendiri** (semua sisa kabel bernilai itu ada di rakmu), atau **Buka Merah** (sisa kabelmu tinggal merah).
+- Benar → kedua kabel terpotong dan nilainya terbuka. Salah → **detonator +1** dan nilai asli kabel teman itu terbuka sebagai
+  token info. Menunjuk kabel **merah** → bom langsung meledak. Pemain yang semua kabelnya terpotong dilewati.
+- **Menang**: semua kabel biru dan kuning terpotong. **Kalah**: detonator penuh atau kabel merah terpotong.
+- Aturan kehormatan: jangan menyebut nilai kabelmu sendiri di Discord.
+
+## 42. Ikut Arus
+
+Gaya *Herd Mentality*, 3–20 pemain, khusus manusia. Tujuannya menjawab **sama seperti kebanyakan orang**.
+
+- Tiap ronde satu pertanyaan ("Sebut buah yang paling enak") dari bank ±200 pertanyaan atau pertanyaan kustom host (sumber: bank /
+  kustom / campur). Semua menjawab bersamaan (30 detik, maksimal 30 huruf); jawaban kosong = tidak ikut ronde itu.
+- Jawaban dikelompokkan otomatis (huruf besar/kecil & tanda baca diabaikan). **Juri ronde** (kursi bergiliran) boleh menggabung
+  kelompok yang maknanya sama atau memisahkan jawaban, lalu menekan **Selesai** (waktu per aksi bisa diatur, bawaan 45 detik).
+- **Kelompok terbesar** (harus satu-satunya yang terbesar, minimal 2 orang) → anggotanya +1. Seri → tidak ada poin.
+- 🐐 **Kambing Belang**: kalau tepat satu orang jawabannya beda sendiri, kambing pindah ke orang itu; kalau tidak, kambing tetap.
+- **Menang**: pertama mencapai **8 poin** (5–15) dan tidak memegang kambing, dicek di akhir ronde. Pengaman: maksimal 20 ronde.
+
+## 43. Serigala Semalam
+
+Gaya *One Night Ultimate Werewolf*, 3–10 pemain, khusus manusia. Diskusi dan saling tuduh lewat Discord.
+
+- Kartu = jumlah pemain + 3 (3 di tengah). Set peran otomatis: Serigala ×2 (bisa 1), Peramal, Pencuri, Pembuat Onar, + Pemabuk
+  (mulai 5 pemain), Insomnia (6), Kaki Tangan (7), Badut (8), sisanya Warga. Tiap peran tambahan bisa dipaksa ada/tidak.
+- **Malam** (30 detik): semua menekan sesuatu (peran tanpa aksi menekan *Tidur*) supaya waktu menekan tidak membocorkan peran.
+  Urutan penyelesaian: Serigala (saling kenal; serigala tunggal mengintip 1 kartu tengah) → Kaki Tangan (tahu serigala) → Peramal
+  (lihat 1 pemain atau 2 kartu tengah) → Pencuri (tukar & lihat kartu baru) → Pembuat Onar (tukar dua pemain lain) → Pemabuk
+  (tukar dengan kartu tengah tanpa melihat) → Insomnia (lihat kartu akhir). Waktu habis: Peramal melihat tengah 1–2, Pencuri &
+  Pembuat Onar tidak menukar, Pemabuk menukar tengah 1, serigala tunggal mengintip tengah 1.
+- **Siang**: diskusi (bawaan 4 menit); kalau semua menekan *Siap voting*, langsung voting. **Voting** serentak 30 detik, bukan diri
+  sendiri, boleh abstain. Suara terbanyak dengan minimal 2 suara mati; seri = semua yang seri mati.
+- **Menang** dari kartu **akhir**: Warga (ada serigala mati, atau tidak ada serigala di pemain dan tidak ada yang mati); Tim serigala
+  (ada serigala di pemain, tidak ada serigala mati, Badut tidak mati); Badut (dia mati); Kaki Tangan tanpa serigala di pemain
+  (orang lain mati).
+- Bawaan **3 malam**; kartu dikocok ulang tiap malam, anggota tim pemenang +1 poin. Setelah voting tabel kartu awal → akhir dan
+  urutan tukar dibuka.
+
+## 44. Kartu Remi Nusantara
+
+Tiga permainan kartu remi dalam satu game; pilih lewat pengaturan **Permainan**. Bisa lawan bot (templat Hemat, Banting,
+Kumpul Jenis, Buang Tinggi). Kartu memakai kode yang sama dengan Poker (`"Th"` = 10♥).
+
+**Capsa Banting** (2–4 pemain; room menolak mulai kalau lebih dari 4)
+- 4 pemain 13 kartu; 3 pemain 17 kartu + sisa 1 ke pemegang kartu terkecil; 2 pemain 13 kartu (sisanya tidak dipakai).
+- Urutan 3 < … < A < 2 dan ♦ < ♣ < ♥ < ♠. Pemegang kartu terkecil (biasanya 3♦) membuka dengan kombinasi berisi kartu itu.
+- Tunggal, pasang, tris, atau 5 kartu (straight < flush < full house < empat+1 < straight flush). Straight dibandingkan dari
+  kartu puncak (A2345 terendah, 10JQKA tertinggi, tidak boleh berputar); flush dari kartu tertinggi. **Bom** (empat+1 / straight
+  flush) mengalahkan tunggal 2 atau pasang 2.
+- Yang sudah lewat tidak ikut sampai meja bersih. Sisa kartu = minus (×2 kalau ≥ 10 kartu, ×3 kalau belum keluar sama sekali).
+
+**Remi 41** (2–6 pemain): ambil dari tumpukan atau buangan pemain sebelumnya, lalu buang. Skor = jumlah jenis terbanyak − jenis
+lain (A = 11, 10/J/Q/K = 10). Tepat 41 → ronde selesai. Ketuk → pemain lain dapat satu giliran terakhir. Tumpukan habis → ronde
+selesai.
+
+**Cangkulan** (2–6 pemain): kartu tumpukan yang dibuka menentukan jenis trik pertama. Wajib ikut jenis; kalau tidak punya,
+server mencangkul otomatis dari tumpukan (habis → lewat). Kartu tertinggi menang trik dan membuka bebas. Poin ronde = jumlah
+pemain − 1 − peringkat habis.
+
+Ronde bawaan: Capsa & 41 5 ronde, Cangkulan 3 ronde (pengaturan **Jumlah ronde**, 0 = bawaan). Waktu habis: Capsa lewat (atau
+tunggal terkecil kalau wajib membuka), 41 ambil tumpukan lalu buang kartu terkecil dari jenis minoritas, Cangkulan kartu sah
+terkecil.
+
+## 45. Sehati
+
+Gaya *The Mind*, **game kerja sama** 2–4 pemain, khusus manusia. Semua menang atau kalah bersama (klasemen sesi aturan koop,
+tidak masuk liga). Jangan bicara soal angka.
+
+- Kartu 1–100. Level *n*: tiap pemain memegang *n* kartu. Target: 2 pemain level 12, 3 pemain level 10, 4 pemain level 8.
+- **Real-time** (mode mandiri, bar waktu disembunyikan): **TARUH** selalu menaruh kartu terkecilmu; urutan ditentukan siapa yang
+  lebih dulu sampai di server.
+- **Salah urutan** → nyawa −1, semua kartu yang lebih kecil di tangan siapa pun dibuang terbuka. Nyawa habis = kalah.
+- **Bintang**: usul/setuju; kalau semua pemain yang masih memegang kartu setuju, tiap orang membuang kartu terkecilnya. Usulan
+  batal kalau ada yang menolak atau menaruh kartu.
+- **Fokus ✋** menghentikan permainan sampai semua Siap; awal tiap level juga wajib Siap.
+- Nyawa awal = jumlah pemain, bintang awal 1; ⭐ setelah level 2/5/8, ❤️ setelah level 3/6/9 (maks 5 ❤️, 3 ⭐).
+- Pengaman: diam 5 menit (batas waktu room) → kartu terkecil ditaruh otomatis.
+
+## 46. Panjat Pinang
+
+Gaya *Can't Stop* bertema 17 Agustusan, 2–4 pemain, bisa lawan bot (templat Aturan 28, Hati-hati, Nekat).
+
+- 11 tiang **2–12** (tinggi 3/5/7/9/11/13/11/9/7/5/3; pengaturan *Tiang pendek* −2, minimal 1) dengan hadiah emoji di puncak.
+- Lempar 4 dadu, pilih satu dari tiga cara memasangkan → tiap jumlah memajukan penanda sementara satu langkah. Maksimal 3 penanda
+  sementara. Kalau dua jumlah bisa dipakai, keduanya wajib dipakai; kalau penanda tinggal satu, pilih salah satu.
+- **Lanjut** atau **Berhenti** (penanda sementara jadi posisi tetap). Lemparan yang tidak bisa dipakai = **jatuh**: kemajuan giliran
+  itu hilang.
+- Berhenti dengan penanda di puncak = tiang **dikuasai** (tertutup, bidak lawan di tiang itu turun). Kuasai **3 tiang** untuk
+  menang. Waktu habis: pilihan sah yang paling memajukan, lalu berhenti.
+- Pustaka bot: `pilihan_sah()`, `penanda()`, `langkah_giliran()`, `posisi(t, p)`, `tinggi(t)`, `milik(t)`, `peluang_jatuh()`.
+
+## 47. Satu Frekuensi
+
+Gaya *Wavelength*, 2–12 pemain, khusus manusia. Mode mandiri: banyak orang boleh menggeser jarum kapan saja.
+
+- Tiap ronde ada skala dua kutub (bank 150+ skala buatan sendiri di `data/frekuensi.txt`, atau skala kustom host `kiri | kanan`)
+  dan target rahasia 0–100. **Pemberi** (bergilir di dalam tim) melihat target dan mengetik satu petunjuk (≤ 40 huruf).
+- **Tim penebak** menyeret **jarum bersama** (posisi terakhir dipakai; klien mengirim paling sering tiap 150 ms dan menunggu
+  balasan server dulu), lalu siapa saja menekan **Kunci**. **Tim lawan** menebak kiri/kanan (suara terbanyak; seri = tidak menebak).
+- Poin: selisih ≤ 4 → 4, ≤ 12 → 3, ≤ 20 → 2, lainnya 0. Tebakan arah lawan yang benar +1.
+- **Mode tim** (bawaan ≥ 4 pemain; dibagi acak & rata): pertama 10 poin menang, seri → ronde tambahan (pengaman 40 ronde).
+  **Mode kerja sama** (bawaan 2–3 pemain; mode tim dengan < 4 pemain juga jadi kerja sama): 8 ronde, skor bersama, tim menang
+  kalau rata-rata ≥ 2 poin per ronde. Hasil kerja sama memakai aturan koop (klasemen sesi, tidak masuk liga).
+- Waktu tiap langkah = waktu room (bawaan 60 detik). Waktu habis: petunjuk kosong, jarum dikunci, lawan tidak menebak.
+
+## 48. Kuis Kilat
+
+Gaya *Kahoot*, 1–20 pemain, khusus manusia. Satu langkah room = satu soal (semua menjawab bersamaan).
+
+- Bank 300+ soal pilihan ganda buatan sendiri di `data/kuis.json` (`{"k", "q", "a", "s": [salah ×3]}`), 6 kategori yang bisa
+  dicentang: Umum, Indonesia, Sains, Olahraga, Hiburan, Bahasa. Fakta yang stabil saja (tanpa jabatan/angka yang cepat berubah).
+  Soal host: `Pertanyaan | benar | salah 1 | salah 2 | salah 3`, sumber bank/host/campur.
+- Pengaturan: jumlah soal (bawaan 15), waktu per soal (bawaan 20 detik). Urutan soal & pilihan diacak lewat seed.
+- **Poin** benar = round(500 + 500 × sisa waktu ÷ waktu total); salah/tidak menjawab 0; benar ≥ 3 beruntun → +100 per soal.
+  Waktu diukur di browser sejak soal tampil (setelah jeda lihat hasil selesai) dan dijepit ke 0..waktu; server memberi +1 detik.
+- Setelah tiap soal (jeda 5 detik): jawaban benar, sebaran pilihan, dan 5 teratas. Seri: lebih banyak jawaban benar.
+
+## 49. Ubin Keraton
+
+Gaya *Azul*, 2–4 pemain, bisa lawan bot (templat Rapi, Rakus, Kolom). Lima motif batik buatan sendiri (SVG): Kawung, Parang,
+Truntum, Mega Mendung, Sidomukti; 20 ubin per motif.
+
+- Pabrik: 2 pemain 5, 3 pemain 7, 4 pemain 9 (4 ubin per pabrik). Ambil semua ubin satu motif dari satu pabrik (sisa ke tengah)
+  atau dari tengah (yang pertama mendapat token pembuka: −1 di lantai, membuka ronde berikutnya).
+- Taruh di baris pola (baris *n* muat *n*); satu motif per baris, motif belum ada di baris dinding yang sama. Kelebihan jatuh ke
+  lantai (7 kotak: −1, −1, −2, −2, −2, −3, −3; lebih dari itu dibuang ke kotak).
+- Dinding pola tetap: warna di baris r, kolom c = (c − r) mod 5. Akhir ronde: baris pola penuh memasang 1 ubin, poin sambungan
+  mendatar + menurun (1 kalau sendiri); sisa ubin baris itu ke kotak; skor minimal 0. Kantong habis → kotak dikocok (seed).
+- Game berakhir setelah ronde di mana ada baris dinding lengkap (pengaman 30 ronde). Bonus baris +2, kolom +7, motif lengkap
+  +10. Seri: lebih banyak baris lengkap. Waktu habis: langkah "Rapi" (paling sedikit ubin jatuh).
+- Pustaka bot: `langkah_sah()` (dengan `ambil`, `ke_lantai`, `penuh`, `poin`, `kolom`), `papan(p)`, `isi_kolom(c)`.
+
+## 50. Adu Ketik
+
+Gaya *TypeRacer*, 1–12 pemain, khusus manusia, mode mandiri.
+
+- Teks: **kata acak** (40 dari ±940 kata umum di `data/ketik_kata.txt`), **kalimat** (50 paragraf buatan sendiri di
+  `data/ketik_kalimat.txt`), atau **angka & simbol** (dibangkitkan dari pola). Dibangkitkan dari seed per ronde.
+- Tiap ronde: semua menekan **Siap** → hitung mundur 3-2-1 di layar masing-masing → balapan. Huruf salah merah dan harus dihapus
+  sebelum maju (salah lebih dari 8 huruf diblokir). Tempel diblokir.
+- Klien mengirim `{"maju": n, "ms": t}` paling sering tiap 300 ms (menunggu balasan server dulu) dan `{"selesai": ms, "salah",
+  "ketik"}` saat tamat. Server menolak progres mundur/melebihi teks dan waktu tamat < 50 ms per huruf. Batas ronde 90 detik
+  (diukur di browser); yang belum tamat dicatat dengan progresnya.
+- **KPM** = (huruf benar ÷ 5) per menit; **ketepatan** = huruf benar ÷ semua ketikan. Poin ronde 10/7/5/4/3/2/1 menurut urutan
+  tamat (yang belum tamat diurutkan dari progres). Bawaan 3 ronde; seri: jumlah KPM.
+
+## 51. Congklak
+
+Permainan biji tradisional (dakon), 2 pemain, bisa lawan bot (templat **Mudah** = rakus, **Sedang** = minimax kedalaman 2,
+**Sulit** = minimax kedalaman 4 dengan alfa-beta). Tanpa keacakan.
+
+- Papan 16 lubang: 7 lubang kecil per pemain + 1 lumbung masing-masing; tiap lubang kecil berisi 7 biji (pengaturan 3–10).
+- Ambil semua biji dari satu lubang kecilmu, sebar satu per satu: lubangmu → lumbungmu → lubang lawan (lumbung lawan dilewati).
+  Di layar, baris bawah selalu milikmu dan arah sebar berlawanan jarum jam: bawah ke kanan → lumbung kanan → atas ke kiri.
+  Jejak sebar langkah terakhir dianimasikan (kursor menyala ±120 ms per lubang).
+- Biji terakhir di lumbungmu → main lagi; di lubang berisi → **berantai** (ambil semua, lanjut); di lubang kosong milikmu →
+  **tembak** kalau lubang seberang berisi (biji itu + isi seberang masuk lumbung; kalau seberang kosong giliran selesai dan
+  bijinya tetap di situ); di lubang kosong lawan → giliran selesai. Berantai dan tembak bisa dimatikan (gaya mancala).
+  Pengaman 10.000 biji per giliran.
+- Ronde selesai kalau pemain yang mendapat giliran tidak punya biji; sisa biji tiap pemain masuk lumbungnya sendiri.
+  **Jumlah ronde 1–3** (bawaan 1; pemain pertama bergantian, biji semua ronde dijumlah). Biji terbanyak menang, seri =
+  peringkat sama. Waktu habis: lubang yang memberi biji terbanyak.
+- Pustaka bot: `langkah_sah()`, `simulasi(k)` (papan, giliran_lagi, dapat), `simulasi_papan(papan, kursi, k)`,
+  `langkah_dari(papan, kursi)`, `isi(k, p)`.
+
+## 52. Catur
+
+Catur klasik 2 pemain, aturan FIDE lengkap, bisa lawan bot (templat **Mudah** = minimax 2 ply, **Sedang** = minimax 3 ply
+dengan alfa-beta, **Rakus** = contoh memakai `coba()`). Mesin langkah sendiri di `catur_mesin.py`, diuji dengan perft
+(posisi awal sampai kedalaman 4 = 197.281, Kiwipete, posisi Catur960, dll.).
+
+- **Warna dibagi acak** (rng dari seed; pengaturan bisa menetapkan kursi pertama/kedua). Langkah gaya UCI (`"e2e4"`, promosi
+  `"e7e8q"`; promosi tanpa huruf = ratu), rokade = raja jalan dua kotak. Riwayat dalam notasi SAN (Nf3, exd6, O-O, b8=Q+, Qh4#).
+- **Jam catur** (bawaan 10 menit; pilihan 3+2, 5+3, 10+0, 15+10, atau tanpa jam): bank waktu per pemain lewat
+  `batas_waktu`/`pakai_waktu`, tambahan detik setelah melangkah. Waktu habis = kalah, kecuali lawan tinggal raja (atau raja +
+  satu kuda/gajah) → remis. Tanpa jam: waktu per langkah = waktu room, waktu habis = langkah otomatis (makan bidak paling
+  berharga / promosi ratu). Saat memilih promosi, pilihan ratu dikirim sebagai draf, jadi waktu habis = ratu.
+- Skakmat 1 poin; remis ½: pat, 50 langkah tanpa makan/gerak pion, posisi sama 3 kali, materi tidak cukup, atau **sepakat**:
+  `{"remis": "tawar"}` (boleh bersama langkah), lawan `{"remis": "terima"|"tolak"}` atau melangkah (= menolak); maksimal
+  3 tawaran per pemain. Pengaman 300 langkah penuh. Boleh menyerah.
+- **Catur960** (pengaturan, bawaan mati): salah satu dari 960 susunan (penomoran Scharnagl, dipilih rng). Rokade umum: raja ke
+  g/c, benteng ke f/d; ditulis raja ke kotak bentengnya sendiri (`"b1a1"`), di layar ketuk raja lalu benteng.
+- Pustaka bot: `langkah_legal()` (= `langkah_sah()`), `evaluasi()` (centipawn dari sisimu), `coba(m)` (evaluasi, materi, skak,
+  skakmat, remis, dimakan, balasan_terburuk), `terbaik(kedalaman)` (minimax alfa-beta 1–3 ply), `tawaran()`, `warna_saya()`,
+  `bidak_di(k)`. Bot berpikir di thread terpisah, jadi room lain tidak ikut membeku.
+
+## 53. Tebak Titik Nusantara
+
+Tebak letak tempat di peta Indonesia (gaya GeoGuessr versi teks), 1–12 pemain, khusus manusia. Semua menjawab serentak.
+
+- Tiap ronde muncul petunjuk teks: **kota** (dengan provinsinya), **gunung**, **tempat wisata**, atau **kuliner khas** (tebak
+  kota asalnya). Ketuk peta untuk menaruh pin, lalu **Kunci**; pin yang belum dikunci saat waktu habis tetap dihitung (draf).
+- **Poin** = round(5.000 × e^(−jarak ÷ 400 km)); jarak = haversine. Tidak menjawab = 0. Seri dipecah total jarak terkecil.
+- Pengaturan: ronde 5–15 (bawaan 8), 30 detik per ronde, jenis tempat (campur/kota/wisata/gunung/kuliner), tingkat
+  (mudah = 38 ibu kota provinsi + tempat sangat terkenal, sedang = + kota besar, sulit = semua). Jeda hasil 6 detik.
+- Hasil ronde: bintang di lokasi benar, garis dari pin tiap pemain, jarak, poin. Koordinat jawaban tidak ada di tampilan
+  pemain sampai hasil ronde.
+- Data: 253 titik di `data/titik.json` (145 kota, 37 gunung, 37 wisata, 34 kuliner). Koordinat kota dari GeoNames
+  (geonamescache), gunung dari Wikipedia "List of volcanoes in Indonesia" + Natural Earth, wisata dari infobox Wikipedia tiap
+  tempat; provinsi dari poligon Natural Earth + perbaikan pemekaran 2012/2022. Dibangkitkan `bangun_titik.py` (vault
+  `claude/alat/`), yang juga mengecek semua titik ≤ 15 km dari daratan.
+- Peta: garis pantai Natural Earth 1:10m (domain publik), disederhanakan, di `frontend/src/games/aset/indonesia.ts`.
+  Komponen `PetaZoom` (`renderers/petazoom.tsx`): roda mouse, cubit dua jari, seret, tombol + − ⟲; dipakai juga Rel Nusantara.
+
+## 54. Balok Runtuh
+
+Balok jatuh versi battle, 1–12 pemain (sendirian juga bisa), khusus manusia, mode mandiri (tiap pemain jalan sendiri).
+
+- Papan 10 × 20, tujuh bentuk balok, urutan **kantong 7** dari benih yang sama untuk semua pemain (mulberry32 di browser,
+  benih dari `rng(state)`). Simpan sekali per balok, bayangan, turun pelan, jatuh cepat, rotasi SRS dengan wall kick standar,
+  jeda kunci 0,5 detik (maks. 15 kali reset).
+- Kecepatan awal santai 1 / normal 0,8 / cepat 0,5 detik per baris, × 0,85 setiap 30 detik (paling cepat 0,05).
+- **Serangan**: hapus 2 → 1 baris sampah, 3 → 2, 4 → 4; combo +1 mulai combo ke-2. Serangan menahan dulu sampah yang
+  menunggu; sisanya ke sasaran: **acak** (rng), **penyerangku**, atau **terlemah** (tumpukan tertinggi).
+- **Sampah** masuk dari bawah (satu lubang per kiriman, kolom dari rng penerima) setelah balok berikutnya mendarat tanpa
+  menghapus baris (maks. 12 baris per balok). Indeks global (`mulai`/`dari`) mencegah sampah dihitung dua kali.
+- Kalah = balok baru tidak muat, balok terkunci seluruhnya di 2 baris tersembunyi, atau sampah mendorong tumpukan keluar.
+  Peringkat = kebalikan urutan kalah; poin = jumlah pemain + 1 − peringkat (sendirian: baris dihapus). Pemain hilang
+  (5× waktu habis berturut-turut, ±10 detik offline) = kalah.
+- **Pembagian kerja**: simulasi di klien (`renderers/balok_mesin.ts`, diuji `npm run uji` di `frontend/tests/`); server
+  (`g_balok.py`) hanya menerima laporan `{"kunci": [{papan 200 karakter, hapus, terima, dari}, …]}` (sampai 12 per aksi,
+  dikumpulkan klien selama menunggu balasan server = pola ack `aksi_saya`), `{"sasaran": …}`, `{"kalah": true}`.
+  Laporan bisa dipalsukan; diterima karena main bareng teman (tertulis di aturan).
+- Kontrol: desktop ← → (ulang otomatis), ↓, ↑/X, Z, Spasi, C/Shift; HP tombol layar ← → ↻ ↓ ⤓ Simpan. Papan mini semua
+  lawan + jumlah sampah menunggu; lawan yang terakhir kamu serang ditandai 🎯. Palet warna sendiri (bukan warna khas merek).
+- Pengait uji E2E: kalau `localStorage['uji-balok'] = '1'`, `window.__balok.papan(baris)` dan `.paksa(jenis)` tersedia.
+
+## 55. Rel Nusantara
+
+Strategi rute gaya *Ticket to Ride* di peta Sumatra–Jawa–Bali, 2–5 pemain, boleh bot (templat **Rute Pendek** dan
+**Jalur Panjang**).
+
+- Peta: 31 kota (koordinat GeoNames, diproyeksikan sama dengan peta Tebak Titik × 3), 50 jalur + 13 jalur ganda, panjang dari
+  jarak lurus (km ÷ 65, 1–6). Feri Bakauheni–Merak (Bandar Lampung–Cilegon) dan Ketapang–Gilimanuk (Banyuwangi–Denpasar)
+  = jalur abu-abu biasa. 30 tiket (nilai = jarak graf terpendek 5–20, tersebar merata, tiap kota maks. 3 tiket).
+  Data `data/rel_peta.json` + `frontend/src/games/aset/rel_peta.ts`, dibangkitkan `bangun_rel.py` (vault `claude/alat/`) yang
+  mengecek jalur tidak saling potong, jalur tidak melewati kota lain (< 14 px), label tidak bertumpuk/menimpa kota, semua kota
+  tersambung, keseimbangan warna → `masalah: 0`.
+- Kartu 8 warna × 12 + 14 lokomotif = 110, dikocok rng; tumpukan buangan dikocok ulang saat habis. 5 kartu terbuka; 3
+  lokomotif terbuka → diganti semua. Awal: 4 kartu + 3 tiket (simpan ≥ 2, serentak). Pemain pertama dari rng.
+- Giliran: ambil 2 kartu (`{"ambil": i | "tumpukan"}`, fase `ambil_kedua`; lokomotif terbuka = 2 kartu dan tidak boleh jadi
+  kartu kedua), klaim jalur (`{"klaim": id, "bayar": {"merah": 3, "loko": 1}}`; abu-abu = satu warna apa saja), atau ambil 3
+  tiket (`{"tiket": true}` → `{"simpan": [...]}`, simpan ≥ 1; sisanya ke bawah tumpukan). `{"lewat": true}` hanya kalau tidak
+  ada aksi lain.
+- Jalur ganda: kembarannya hanya dibuka untuk 4–5 pemain dan tidak untuk pemain yang sama. Poin panjang 1–6: 1/2/4/7/10/15;
+  akhir: tiket ±nilai, rute terpanjang (DFS) +10 untuk semua yang seri. Seri skor dipecah selisih tiket.
+- Gerbong: **30** (2–3 pemain) / **25** (4–5 pemain) karena peta lebih kecil dari aslinya (setting 0–45, 0 = otomatis).
+  Sisa ≤ 2 → semua dapat satu giliran terakhir. Pengaman: semua pemain lewat berturut-turut atau 1.500 giliran → selesai.
+- Waktu habis: ambil kartu tumpukan; saat memilih tiket, simpan tiket bernilai terkecil sebanyak minimal.
+- Privasi: kartu tangan & tiket pemain lain hanya jumlahnya; semua tiket (✅/❌) dibuka di hasil akhir.
+- Layar: peta `PetaZoom` (roda/cubit/seret/+−⟲), garis pantai dari `aset/indonesia.ts` diskalakan; ketuk jalur → dialog bayar
+  (pilih warna untuk jalur abu-abu, ± lokomotif); kartu terbuka, tumpukan, tiket, tangan; tiketmu (sorot kota tujuannya).
+- Pustaka bot: `jalur_sah()` (dengan saran bayar), `jalur_terpendek(a, b)`, `tiket()`, `kartu()`, `peta()`.
 
 ---
 

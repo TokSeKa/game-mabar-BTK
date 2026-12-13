@@ -45,7 +45,7 @@ class BlokWilayah(Game):
     kategori = "giliran"
     min_pemain = 2
     max_pemain = 4
-    bot = False
+    bot = True
     timer = 60
     label_skor = "Kotak"
     settings = []
@@ -60,6 +60,48 @@ class BlokWilayah(Game):
 - **Skor:** jumlah kotak terpasang. Bonus +15 kalau semua keping terpasang, +5 lagi kalau keping terakhirmu yang 1 kotak.
 """
     format_aksi = """`{"keping": "L5", "sel": [[baris, kolom], ...]}` (posisi kotak keping di papan) atau `"selesai"`."""
+    format_info = """```
+{ "N": 20, "papan": [[None, 0, ...], ...],      # nomor kursi pemilik tiap kotak, None = kosong
+  "giliran": "Ani", "sisa": {"Ani": ["I1", "I2", "L5", ...], ...}, "awal": [[0, 0], [0, 19], ...],
+  "skor": {"Ani": 12, ...}, "berhenti": {"Ani": false, ...}, "keping": {"L5": [[0, 0], [1, 0], ...], ...} }
+```"""
+    lib_docs = [
+        {"nama": "calon_langkah", "jenis": "fungsi", "tanda": "calon_langkah()",
+         "ket": 'Sampai 80 langkah sah pilihan: [{"aksi": {...}, "ukuran": 5, "sudut_baru": 3, "tutup_lawan": 1, "jarak_tengah": 6.5}, ...]. '
+                '"sudut_baru" = kotak sudut baru yang bisa kamu pakai nanti, "tutup_lawan" = kotak sudut lawan yang tertutup. Kosong = tidak bisa main lagi.'},
+    ]
+    templates = [
+        {"id": "besar", "nama": "Besar Dulu", "ket": "Pasang keping terbesar dulu; kalau sama, yang membuka sudut baru paling banyak.",
+         "kode": '''
+def aksi():
+    terbaik, nilai = None, -999
+    for c in calon_langkah():
+        n = c["ukuran"] * 10 + c["sudut_baru"]
+        if n > nilai:
+            terbaik, nilai = c, n
+    return terbaik["aksi"] if terbaik else "selesai"
+'''},
+        {"id": "hadang", "nama": "Penghadang", "ket": "Utamakan menutup sudut lawan, tetap memilih keping besar.",
+         "kode": '''
+def aksi():
+    terbaik, nilai = None, -999
+    for c in calon_langkah():
+        n = c["tutup_lawan"] * 4 + c["ukuran"] * 2 + c["sudut_baru"]
+        if n > nilai:
+            terbaik, nilai = c, n
+    return terbaik["aksi"] if terbaik else "selesai"
+'''},
+        {"id": "ekspansi", "nama": "Ekspansi", "ket": "Kejar sudut baru sebanyak mungkin dan bergerak ke tengah papan.",
+         "kode": '''
+def aksi():
+    terbaik, nilai = None, -999
+    for c in calon_langkah():
+        n = c["sudut_baru"] * 3 + c["ukuran"] * 2 - c["jarak_tengah"]
+        if n > nilai:
+            terbaik, nilai = c, n
+    return terbaik["aksi"] if terbaik else "selesai"
+'''},
+    ]
 
     # ------------------------------------------------------------ setup
     def init(self, cfg, names, seed):
@@ -211,3 +253,67 @@ class BlokWilayah(Game):
             q = (q + 1) % len(n)
         s["giliran"] = q
         return ev
+
+    # ------------------------------------------------------------ bot
+    def _jangkar(self, s, q) -> set[tuple[int, int]]:
+        N, papan = s["N"], s["papan"]
+        if len(s["sisa"][q]) == len(KEPING):
+            a = tuple(s["awal"][q])
+            return {a} if papan[a[0]][a[1]] is None else set()
+        out = set()
+        for r in range(N):
+            for c in range(N):
+                if papan[r][c] is not None:
+                    continue
+                if any(0 <= r + dr < N and 0 <= c + dc < N and papan[r + dr][c + dc] == q for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    continue
+                if any(0 <= r + dr < N and 0 <= c + dc < N and papan[r + dr][c + dc] == q for dr, dc in ((1, 1), (1, -1), (-1, 1), (-1, -1))):
+                    out.add((r, c))
+        return out
+
+    def calon(self, s, p, batas: int = 80) -> list[dict[str, Any]]:
+        N, papan = s["N"], s["papan"]
+        terlarang = {(r + dr, c + dc) for r in range(N) for c in range(N) if papan[r][c] == p
+                     for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))}
+        jangkar = self._jangkar(s, p)
+        lawan = set()
+        for q in range(len(s["names"])):
+            if q != p and not s["berhenti"][q]:
+                lawan |= self._jangkar(s, q)
+        pusat = (N - 1) / 2
+        lihat: set[tuple[str, tuple]] = set()
+        semua = []
+        for k in s["sisa"][p]:
+            for bentuk in BENTUK[k]:
+                for ar, ac in jangkar:
+                    for br, bc in bentuk:
+                        sel = [(ar + r - br, ac + c - bc) for r, c in bentuk]
+                        key = (k, tuple(sorted(sel)))
+                        if key in lihat:
+                            continue
+                        lihat.add(key)
+                        if not all(0 <= r < N and 0 <= c < N and papan[r][c] is None and (r, c) not in terlarang for r, c in sel):
+                            continue
+                        isi = set(sel)
+                        sisi = {(r + dr, c + dc) for r, c in sel for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))}
+                        baru = {(r + dr, c + dc) for r, c in sel for dr, dc in ((1, 1), (1, -1), (-1, 1), (-1, -1))}
+                        baru = {x for x in baru if 0 <= x[0] < N and 0 <= x[1] < N and papan[x[0]][x[1]] is None
+                                and x not in isi and x not in sisi and x not in terlarang and x not in jangkar}
+                        semua.append({"aksi": {"keping": k, "sel": [list(x) for x in sel]}, "ukuran": len(sel),
+                                      "sudut_baru": len(baru), "tutup_lawan": len(isi & lawan),
+                                      "jarak_tengah": round(sum(abs(r - pusat) + abs(c - pusat) for r, c in sel) / len(sel), 1)})
+        if len(semua) <= batas:
+            return semua
+        pilih: dict[str, dict[str, Any]] = {}
+        sepertiga = batas // 3
+        for kunci in (lambda x: (x["ukuran"], x["sudut_baru"]), lambda x: (x["tutup_lawan"], x["ukuran"]),
+                      lambda x: (x["sudut_baru"], x["ukuran"], -x["jarak_tengah"])):
+            for x in sorted(semua, key=kunci, reverse=True)[:sepertiga + 1]:
+                pilih[str(x["aksi"])] = x
+        return list(pilih.values())[:batas]
+
+    def bot_library(self, s, p, obs):
+        def calon_langkah():
+            return [dict(x, aksi=dict(x["aksi"])) for x in self.calon(s, p)] if s["giliran"] == p and not s["selesai"] else []
+
+        return {"calon_langkah": calon_langkah}

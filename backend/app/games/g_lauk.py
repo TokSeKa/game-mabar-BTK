@@ -31,7 +31,7 @@ class RebutanLauk(Game):
     kategori = "simultan"
     min_pemain = 2
     max_pemain = 8
-    bot = False
+    bot = True
     timer = 30
     jeda_pada, jeda_hasil = ("lk_ronde",), 6.0
     label_skor = "Poin"
@@ -51,6 +51,56 @@ ganjil ke kanan, genap ke kiri). Ronde selesai saat tangan habis; game 3 ronde.
 - 🍧 **Es campur** disimpan sampai akhir game: terbanyak +6, paling sedikit −6 (seri dibagi; tanpa minus kalau 2 pemain).
 """
     format_aksi = """`{"ambil": nomor_kartu_di_tangan}`"""
+    format_info = """```
+{ "ronde": 1, "ronde_total": 3, "arah": 1,
+  "tangan_saya": ["sate", "tempe", "kerupuk2", ...],          # kartumu sekarang (nomor = urutan di daftar ini)
+  "meja": {"Ani": ["sate", "sambal"], "Budi": [...]},         # kartu yang sudah diambil ronde ini
+  "es": {"Ani": 1, ...}, "skor": {"Ani": 12, ...},
+  "tangan_datang": {"dari": "Budi", "kartu": [...]}           # hanya kalau pengaturan "lihat tangan" menyala }
+```
+Jenis kartu: ayam, ikan, telur, sambal, tempe, sate, bakwan, kerupuk1, kerupuk2, kerupuk3, es."""
+    lib_docs = [
+        {"nama": "tambah_langsung", "jenis": "fungsi", "tanda": "tambah_langsung(i)",
+         "ket": "Kenaikan poin mejamu ronde ini kalau kamu mengambil kartu nomor i (set yang langsung jadi, lauk ×3, bakwan). Kerupuk & es = 0."},
+        {"nama": "potensi", "jenis": "fungsi", "tanda": "potensi(i)",
+         "ket": "Perkiraan nilai kartu nomor i: set yang hampir jadi, sambal yang masih bisa dipakai, ikon kerupuk, es campur."},
+        {"nama": "jumlah_di_meja", "jenis": "fungsi", "tanda": "jumlah_di_meja(jenis)", "ket": "Banyaknya kartu jenis itu di mejamu ronde ini."},
+    ]
+    templates = [
+        {"id": "serakah", "nama": "Serakah", "ket": "Ambil kartu yang langsung menambah poin paling banyak; kalau seri, yang potensinya terbesar.",
+         "kode": '''
+def aksi():
+    tangan = info()["tangan_saya"]
+    terbaik, nilai = 0, -1
+    for i in range(len(tangan)):
+        n = tambah_langsung(i) * 10 + potensi(i)
+        if n > nilai:
+            terbaik, nilai = i, n
+    return {"ambil": terbaik}
+'''},
+        {"id": "rencana", "nama": "Perencana", "ket": "Ambil kartu dengan potensi terbesar (set yang hampir jadi, sambal di awal ronde, kerupuk).",
+         "kode": '''
+def aksi():
+    tangan = info()["tangan_saya"]
+    terbaik, nilai = 0, -1
+    for i in range(len(tangan)):
+        n = potensi(i)
+        if n > nilai:
+            terbaik, nilai = i, n
+    return {"ambil": terbaik}
+'''},
+        {"id": "kolektor", "nama": "Kolektor Set", "ket": "Utamakan sate, tempe, dan bakwan; selain itu ikut potensi.",
+         "kode": '''
+def aksi():
+    tangan = info()["tangan_saya"]
+    terbaik, nilai = 0, -1
+    for i in range(len(tangan)):
+        n = potensi(i) + (3 if tangan[i] in ["sate", "tempe", "bakwan"] else 0)
+        if n > nilai:
+            terbaik, nilai = i, n
+    return {"ambil": terbaik}
+'''},
+    ]
 
     # ------------------------------------------------------------ setup
     def _tangan_awal(self, n: int) -> int:
@@ -206,3 +256,51 @@ ganjil ke kanan, genap ke kiri). Ronde selesai saat tangan habis; game 3 ronde.
         ev.append({"jenis": "lk_ronde", **rec})
         if not s["selesai"]:
             self._ronde_baru(s)
+
+    # ------------------------------------------------------------ bot
+    def _potensi(self, s, p, i) -> float:
+        meja = [c["t"] for c in s["meja"][p]]
+        tangan = s["tangan"][p]
+        t = tangan[i]["t"]
+        sisa = len(tangan) - 1                                      # pengambilan sesudah ini
+        sambal = 0
+        for x in meja:
+            if x == "sambal":
+                sambal += 1
+            elif x in LAUK and sambal:
+                sambal -= 1
+        c = meja.count(t)
+        if t in LAUK:
+            return float(LAUK[t] * (3 if sambal else 1))
+        if t == "sambal":
+            return 4.0 if sisa >= 3 else 1.5 if sisa >= 1 else 0.0
+        if t == "tempe":
+            return 5.0 if c % 2 == 1 else (2.5 if sisa >= 2 else 0.0)
+        if t == "sate":
+            k = c % 3
+            return 10.0 if k == 2 else (3.5 if sisa >= 2 else 0.0) if k == 1 else (2.5 if sisa >= 4 else 0.0)
+        if t == "bakwan":
+            return float(BAKWAN[min(c + 1, 5)] - BAKWAN[min(c, 5)])
+        if t.startswith("kerupuk"):
+            return 1.5 * KARTU[t]["ikon"]
+        return 2.5 if s["ronde"] >= s["cfg"]["ronde"] else 2.0     # es campur
+
+    def bot_library(self, s, p, obs):
+        def _i(i):
+            i = as_int(i, "nomor kartu")
+            if not 0 <= i < len(s["tangan"][p]):
+                raise ActionError(f"tidak ada kartu nomor {i} di tanganmu")
+            return i
+
+        def tambah_langsung(i):
+            i = _i(i)
+            meja = [c["t"] for c in s["meja"][p]]
+            return sum(self.nilai_meja(meja + [s["tangan"][p][i]["t"]]).values()) - sum(self.nilai_meja(meja).values())
+
+        def potensi(i):
+            return round(self._potensi(s, p, _i(i)), 2)
+
+        def jumlah_di_meja(jenis):
+            return sum(1 for c in s["meja"][p] if c["t"] == str(jenis))
+
+        return {"tambah_langsung": tambah_langsung, "potensi": potensi, "jumlah_di_meja": jumlah_di_meja}

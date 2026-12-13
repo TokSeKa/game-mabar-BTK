@@ -104,6 +104,7 @@ class Game:
     hint_aksi: str = "aksi yang valid"
     timer: int = 20                  # detik per keputusan pemain manusia
     mandiri: bool = False            # True: tiap pemain jalan sendiri-sendiri (tidak menunggu pemain lain)
+    koop: bool = False               # True: game kerja sama (semua kursi menang/kalah bersama, tidak masuk liga)
     settings: list[Setting] = []
     templates: list[dict[str, str]] = []
     lib_docs: list[dict[str, str]] = []
@@ -193,10 +194,31 @@ class Game:
         """Jam catur: catat detik berpikir kursi yang baru beraksi. Dipanggil room tepat sebelum ``apply`` dan ikut
         dicatat di log langkah (kunci ``_jam``), jadi replay yang dibuat ulang dari seed + aksi tetap sama."""
 
+    def is_koop(self, cfg: dict[str, Any]) -> bool:
+        """Apakah match dengan pengaturan ini kerja sama (bawaan: atribut ``koop``; game bermode campuran boleh override)."""
+        return self.koop
+
+    def cek_pemain(self, cfg: dict[str, Any], n: int) -> str | None:
+        """Batas pemain yang bergantung pada pengaturan (misalnya mode tertentu maksimal 4). None = boleh mulai."""
+        return None
+
+    def menang_tim(self, s: dict[str, Any]) -> bool:
+        """Game kerja sama: True kalau tim menang."""
+        return False
+
+    def skor_tim(self, s: dict[str, Any]) -> float:
+        """Game kerja sama: skor tim (bawaan: skor tertinggi)."""
+        sc = self.scores(s)
+        return max(sc) if sc else 0.0
+
     def result(self, s: dict[str, Any]) -> dict[str, Any]:
         sc = self.scores(s)
         order = rank_by(sc, self.tiebreak(s))
-        return {"ranking": order, "skor": sc, "label_skor": self.label_skor, "pemenang": order[0]}
+        r = {"ranking": order, "skor": sc, "label_skor": self.label_skor, "pemenang": order[0]}
+        if self.is_koop(s.get("cfg") or {}):
+            # ranking tetap ada supaya kode lama tidak rusak; room & liga membaca "koop"/"menang"
+            r.update({"koop": True, "menang": bool(self.menang_tim(s)), "skor_tim": self.skor_tim(s)})
+        return r
 
     def reveal(self, s: dict[str, Any]) -> dict[str, Any]:
         return {}
@@ -229,7 +251,7 @@ class Game:
             "timer": self.timer, "mandiri": self.mandiri, "settings": [x.meta() for x in self.settings],
             "jeda_pada": list(self.jeda_pada), "jeda_hasil": self.jeda_hasil, "presets": self.all_presets(),
             "templates": self.templates, "lib_docs": self.all_docs(), "label_skor": self.label_skor,
-            "aturan": self.aturan, "format_aksi": self.format_aksi, "bot": self.bot, "sembunyi_timer": self.sembunyi_timer,
+            "aturan": self.aturan, "format_aksi": self.format_aksi, "bot": self.bot, "sembunyi_timer": self.sembunyi_timer, "koop": self.koop,
             # game real-time: lama satu langkah (ms) dengan pengaturan bawaan, supaya replay diputar dengan kecepatan asli
             "detak_ms": round(self.detak(self.clean_settings({})) * 1000) or None,
         }

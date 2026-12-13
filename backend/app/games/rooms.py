@@ -397,6 +397,9 @@ class GameRoom:
         g = self.game
         if len(self.seats) < g.min_pemain:
             raise RoomError(f"Butuh minimal {g.min_pemain} pemain (manusia atau bot).")
+        salah = g.cek_pemain(g.clean_settings(self.settings), len(self.seats))
+        if salah:
+            raise RoomError(salah)
         names = [s.name for s in self.seats]
         for s in self.seats:
             s.bot = BotSeat(compile_for(g, s.code)) if s.kind == "bot" and s.code else None
@@ -512,7 +515,8 @@ class GameRoom:
                 self.pending, self.actions = pend, {}
                 for p in pend:
                     if self.seats[p].kind == "bot":
-                        self.actions[p] = self._bot_action(p)
+                        # di thread terpisah supaya bot yang berpikir lama (minimax catur/congklak) tidak membekukan room lain
+                        self.actions[p] = await asyncio.to_thread(self._bot_action, p)
                 humans = [p for p in pend if self.seats[p].kind == "manusia"]
                 timeouts: list[int] = []
                 auto: list[int] = []
@@ -995,6 +999,12 @@ class GameRoom:
         for rank, i in enumerate(result["ranking"]):
             e = self.sesi.setdefault(names[i], {"nama": names[i], "main": 0, "juara": 0, "poin": 0})
             e["main"] += 1
+            if result.get("koop"):
+                # kerja sama: menang → semua dapat poin setara juara; kalah → 0
+                if result.get("menang"):
+                    e["poin"] += n - 1
+                    e["juara"] += 1
+                continue
             e["poin"] += n - 1 - rank
             if rank == 0:
                 e["juara"] += 1

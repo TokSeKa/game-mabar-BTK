@@ -26,7 +26,7 @@ class AduPagar(Game):
     kategori = "giliran"
     min_pemain = 2
     max_pemain = 4
-    bot = False
+    bot = True
     timer = 45
     label_skor = "Menang"
     settings = [
@@ -42,6 +42,45 @@ Tiap giliran pilih satu:
   pemain harus tetap punya jalan** ke tujuannya.
 """
     format_aksi = """`{"jalan": [baris, kolom]}` atau `{"pagar": [baris, kolom, "h" | "v"]}` (titik kiri-atas pagar, 0–7)."""
+    format_info = """```
+{ "N": 9, "giliran": "Ani", "pos": {"Ani": [8, 4], "Budi": [0, 4]}, "tujuan": {"Ani": "atas", "Budi": "bawah"},
+  "sisa": {"Ani": 10, "Budi": 9},                 # pagar yang masih bisa dipasang
+  "pagar": [[3, 4, "h"], ...], "jarak": {"Ani": 8, "Budi": 7},   # langkah terpendek ke tujuan
+  "langkah_sah": [[7, 4], [8, 3], [8, 5]] }        # hanya saat giliranmu
+```"""
+    lib_docs = [
+        {"nama": "langkah_terbaik", "jenis": "fungsi", "tanda": "langkah_terbaik()", "ket": "Aksi melangkah yang paling memperpendek jalanmu: {\"jalan\": [b, k]}."},
+        {"nama": "pagar_terbaik", "jenis": "fungsi", "tanda": "pagar_terbaik()",
+         "ket": 'Pagar yang paling memperlambat lawan terdekat ke tujuan: {"aksi": {"pagar": [...]}, "tambah_lawan": 3, "tambah_saya": 0}, '
+                'atau None kalau pagarmu habis / tidak ada yang berguna.'},
+        {"nama": "jarak_saya", "jenis": "fungsi", "tanda": "jarak_saya()", "ket": "Langkah terpendekmu ke tujuan."},
+        {"nama": "jarak_lawan", "jenis": "fungsi", "tanda": "jarak_lawan()", "ket": "Langkah terpendek lawan yang paling dekat ke tujuannya."},
+    ]
+    templates = [
+        {"id": "pelari", "nama": "Pelari", "ket": "Tidak pernah memasang pagar: selalu melangkah lewat jalan terpendek.",
+         "kode": '''
+def aksi():
+    return langkah_terbaik()
+'''},
+        {"id": "hadang", "nama": "Penghadang", "ket": "Kalau lawan lebih dekat ke tujuan, pasang pagar yang paling memutar jalannya.",
+         "kode": '''
+def aksi():
+    pg = pagar_terbaik()
+    if pg is not None and jarak_lawan() <= jarak_saya() and pg["tambah_lawan"] >= 1:
+        return pg["aksi"]
+    return langkah_terbaik()
+'''},
+        {"id": "seimbang", "nama": "Seimbang", "ket": "Pasang pagar hanya kalau untungnya jelas (lawan +2 langkah lebih banyak dari kita) atau lawan hampir sampai.",
+         "kode": '''
+def aksi():
+    pg = pagar_terbaik()
+    if pg is not None:
+        untung = pg["tambah_lawan"] - pg["tambah_saya"]
+        if untung >= 2 or (jarak_lawan() <= 2 and untung >= 1):
+            return pg["aksi"]
+    return langkah_terbaik()
+'''},
+    ]
 
     # ------------------------------------------------------------ setup
     def init(self, cfg, names, seed):
@@ -221,3 +260,70 @@ Tiap giliran pilih satu:
         if not s["selesai"]:
             s["giliran"] = (p + 1) % len(n)
         return ev
+
+    # ------------------------------------------------------------ bot
+    @staticmethod
+    def _jarak_cepat(pagar, r, c, tujuan) -> int | None:
+        tutup = set()
+        for pr, pc, o in pagar:
+            if o == "h":
+                for cc in (pc, pc + 1):
+                    tutup.add(((pr, cc), (pr + 1, cc)))
+            else:
+                for rr in (pr, pr + 1):
+                    tutup.add(((rr, pc), (rr, pc + 1)))
+        lihat = {(r, c)}
+        q = deque([(r, c, 0)])
+        while q:
+            x, y, d = q.popleft()
+            if sampai(tujuan, x, y):
+                return d
+            for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                nx, ny = x + dx, y + dy
+                if not (0 <= nx < N and 0 <= ny < N) or (nx, ny) in lihat:
+                    continue
+                a, b = ((x, y), (nx, ny)) if (x, y) < (nx, ny) else ((nx, ny), (x, y))
+                if (a, b) in tutup:
+                    continue
+                lihat.add((nx, ny))
+                q.append((nx, ny, d + 1))
+        return None
+
+    def pagar_terbaik(self, s, p) -> dict[str, Any] | None:
+        if s["sisa"][p] <= 0:
+            return None
+        n = len(s["names"])
+        jarak = [self._jarak_cepat(s["pagar"], *s["pos"][q], s["tujuan"][q]) for q in range(n)]
+        lawan = [q for q in range(n) if q != p]
+        sasaran = min(lawan, key=lambda q: (jarak[q] if jarak[q] is not None else 99, q))
+        r0, c0 = s["pos"][sasaran]
+        calon = {(r, c, o) for r in range(max(0, r0 - 3), min(N - 1, r0 + 3)) for c in range(max(0, c0 - 3), min(N - 1, c0 + 3)) for o in "hv"}
+        terbaik = None
+        for r, c, o in sorted(calon):
+            if self._bentrok(s["pagar"], r, c, o):
+                continue
+            uji = s["pagar"] + [[r, c, o]]
+            baru = [self._jarak_cepat(uji, *s["pos"][q], s["tujuan"][q]) for q in range(n)]
+            if any(x is None for x in baru):
+                continue
+            tambah_lawan = baru[sasaran] - jarak[sasaran]
+            tambah_saya = baru[p] - jarak[p]
+            kunci = (tambah_lawan - tambah_saya, tambah_lawan, -r, -c)
+            if tambah_lawan > 0 and (terbaik is None or kunci > terbaik[0]):
+                terbaik = (kunci, {"aksi": {"pagar": [r, c, o]}, "tambah_lawan": tambah_lawan, "tambah_saya": tambah_saya})
+        return terbaik[1] if terbaik else None
+
+    def bot_library(self, s, p, obs):
+        def langkah_terbaik():
+            return self.default(s, p)
+
+        def pagar_terbaik():
+            return self.pagar_terbaik(s, p) if s["giliran"] == p else None
+
+        def jarak_saya():
+            return self._jarak_cepat(s["pagar"], *s["pos"][p], s["tujuan"][p])
+
+        def jarak_lawan():
+            return min(self._jarak_cepat(s["pagar"], *s["pos"][q], s["tujuan"][q]) or 0 for q in range(len(s["names"])) if q != p)
+
+        return {"langkah_terbaik": langkah_terbaik, "pagar_terbaik": pagar_terbaik, "jarak_saya": jarak_saya, "jarak_lawan": jarak_lawan}

@@ -6,7 +6,7 @@ export const GAME_ART: Record<string, string> = {
   suit: '✊✌️✋', poker: '🂡🃁', kapal: '🚢💥', robot: '🤖◆', kartu: '🃏🐉', tycoon: '🍢🧋',
   lelang: '🔨💎', blotto: '🚩⚔️', kasdesa: '🏦🤝', duapertiga: '🔢🎯', farol: '🎡🏠', wordle: '🟩🔤', labirin: '🧭🚪', satu: '🟥🃏', evolusi: '🧬⬢', monopoli: '🏙️🎲',
   domino: '⚄⚁', ular: '🐍🍎', tembak: '🎯🔫', hitunguang: '💵🧮', tebakgambar: '🖼️❓', robottarung: '🦾⚙️', susun: '🔢🔤', undercover: '🕵️🎩', tirai: '🎭🎁', dadu: '🎲🤥', kudeta: '👑🗡️', sandi: '🟥🟦', lauk: '🍗🍢', pagar: '🚧♟️', dewan: '🏛️🕵️', blok: '🟦🟨', saham: '📈🍤', rempah: '🏝️🌿', diplomasi: '🗺️⚔️', rasawaktu: '⏱️🫣',
-  nekat7: '🎴7️⃣', ludo: '🎲🏁', coret: '✏️🔁', tebakcoretan: '🖍️❓',
+  nekat7: '🎴7️⃣', ludo: '🎲🏁', coret: '✏️🔁', tebakcoretan: '🖍️❓', bom: '💣✂️', rel: '🚂🗺️', balok: '🧱⬇️', titik: '📍🇮🇩', catur: '♟️👑', congklak: '🛶⚪', ketik: '⌨️🏁', ubin: '🟫🏯', kuis: '⚡❓', frekuensi: '📻🎯', pinang: '🎋🎲', sehati: '🤫🃏', remi: '🂡🇮🇩', serigala: '🐺🌙', arus: '🐑🐐',
 };
 
 export function pemainLabel(g: GameMeta): string {
@@ -27,6 +27,7 @@ export function GameCard({ g, onClick, catatan, kecil, aktif }: {
         <span className="tag-mini">{pemainLabel(g)}</span>
         {!kecil && <span className="tag-mini">{KATEGORI_LABEL[g.kategori]}</span>}
         {kecil && g.bot === false && <span className="tag-mini">khusus manusia</span>}
+        {g.koop && <span className="tag-mini tag-koop">🤝 Kerja sama</span>}
       </span>
       {catatan && <span className="hc-warn">{catatan}</span>}
     </button>

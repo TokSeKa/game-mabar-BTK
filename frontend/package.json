@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "uji": "esbuild tests/balok_mesin.uji.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/uji/balok.mjs && node node_modules/.cache/uji/balok.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.18.4",

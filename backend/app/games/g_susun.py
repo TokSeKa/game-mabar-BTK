@@ -5,7 +5,7 @@
 * **Kata** berbahasa Indonesia: keping huruf; setiap deret harus kata yang ada di kamus (KBBI, plus bentuk di- dan
   akhiran -nya/-lah/-kah/-pun/-ku/-mu pada kamus longgar). Ada mode tantang seperti turnamen.
 
-Khusus manusia (tanpa bot). Semua keacakan (isi kantong, papan acak, misi) dari seed match.
+Bisa lawan bot (pencari langkah di susun_bot.py). Semua keacakan (isi kantong, papan acak, misi) dari seed match.
 """
 
 from __future__ import annotations
@@ -467,7 +467,7 @@ class Susun(Game):
     kategori = "giliran"
     min_pemain = 2
     max_pemain = 4
-    bot = False
+    bot = True
     hint_aksi = '{"pasang": [[baris, kolom, id_keping, simbol?], ...]}, {"tukar": [id, ...]}, "lewat", atau {"tantang": true}'
     timer = 150
     label_skor = "Poin"
@@ -531,6 +531,67 @@ class Susun(Game):
 """
     format_aksi = """`{"pasang": [[baris, kolom, id, simbol], ...]}` (simbol hanya untuk keping kosong dan keping pilihan),
 `{"tukar": [id, ...]}`, `"lewat"`, `{"tantang": true}` (mode tantang), `"terima"`."""
+    format_info = """```
+{ "mode": "angka" | "kata", "papan": [[None | {"f": "7", "s": "7", "p": 2}, ...], ...],   # 15 × 15
+  "rak": [{"id": 12, "f": "+/-", "p": 1}, ...], "kantong": 40, "tukar_min": 5,
+  "skor": {"Ani": 32, ...}, "giliran": "Ani", "tunggu_tantang": false, "bisa_tantang": false, "misi": {...} | None }
+```"""
+    lib_docs = [
+        {"nama": "langkah_calon", "jenis": "fungsi", "tanda": "langkah_calon()",
+         "ket": 'Sampai 30 langkah pasang yang pasti sah, skor tertinggi dulu: [{"aksi": {"pasang": [...]}, "skor": 24, "keping": 4, '
+                '"teks": "7+5=12", "kosong": 0}, ...]. Pencariannya terbatas (kata/persamaan dari rak, atau menyilang satu keping papan).'},
+        {"nama": "tukar_saran", "jenis": "fungsi", "tanda": "tukar_saran()",
+         "ket": 'Aksi tukar keping yang disarankan ({"tukar": [id, ...]}), atau "lewat" kalau isi kantong kurang untuk menukar.'},
+        {"nama": "terakhir_salah", "jenis": "fungsi", "tanda": "terakhir_salah()",
+         "ket": "Mode tantang: True kalau langkah terakhir lawan memuat kata yang tidak ada di kamus."},
+    ]
+    _UMUM = '''
+def tanggap():
+    if info()["bisa_tantang"] and terakhir_salah():
+        return {"tantang": True}
+    if info()["tunggu_tantang"]:
+        return "terima"
+    return None
+'''
+    templates = [
+        {"id": "tertinggi", "nama": "Skor Tertinggi", "ket": "Pasang langkah dengan skor tertinggi; kalau tidak ada, tukar keping.",
+         "kode": _UMUM + '''
+def aksi():
+    t = tanggap()
+    if t is not None:
+        return t
+    calon = langkah_calon()
+    if calon:
+        return calon[0]["aksi"]
+    return tukar_saran()
+'''},
+        {"id": "banyak", "nama": "Banyak Keping", "ket": "Utamakan langkah yang memakai keping paling banyak (mengejar bonus pakai semua keping).",
+         "kode": _UMUM + '''
+def aksi():
+    t = tanggap()
+    if t is not None:
+        return t
+    terbaik = None
+    for c in langkah_calon():
+        if terbaik is None or (c["keping"], c["skor"]) > (terbaik["keping"], terbaik["skor"]):
+            terbaik = c
+    return terbaik["aksi"] if terbaik else tukar_saran()
+'''},
+        {"id": "hemat", "nama": "Hemat Kosong", "ket": "Simpan keping kosong (?) untuk langkah besar; tukar kalau langkah terbaik di bawah 6 poin.",
+         "kode": _UMUM + '''
+def aksi():
+    t = tanggap()
+    if t is not None:
+        return t
+    calon = [c for c in langkah_calon() if c["kosong"] == 0 or c["skor"] >= 20]
+    if calon and calon[0]["skor"] >= 6:
+        return calon[0]["aksi"]
+    saran = tukar_saran()
+    if saran == "lewat" and calon:
+        return calon[0]["aksi"]
+    return saran
+'''},
+    ]
 
     # ------------------------------------------------------------ setup
     def _set(self, cfg: dict[str, Any]) -> dict[str, Any]:
@@ -1087,3 +1148,38 @@ class Susun(Game):
         s["terakhir"] = s["terakhir"] and {**s["terakhir"], "bisa_ditantang": False}
         ev.append({"jenis": "sn_akhir", "cara": cara, "oleh": s["akhir"]["oleh"], "ubah": s["akhir"]["ubah"]})
         s["langkah"] += 1
+
+    # ------------------------------------------------------------ bot
+    def bot_library(self, s, p, obs):
+        from .susun_bot import cari
+
+        def langkah_calon():
+            if s["akhir"] or s["giliran"] != p or s["tunggu_tantang"]:
+                return []
+            return cari(self, s, p)[:30]
+
+        def tukar_saran():
+            st = self._set(s["cfg"])
+            if len(s["kantong"]) < st["tukar_min"]:
+                return "lewat"
+            rak = s["rak"][p]
+            hitung: dict[str, int] = {}
+            buang = []
+            for t in sorted(rak, key=lambda x: (-x["p"], x["id"])):
+                hitung[t["f"]] = hitung.get(t["f"], 0) + 1
+                if s["mode"] == "kata":
+                    jelek = t["p"] >= 5 and t["f"] != "?" or hitung[t["f"]] > 2
+                else:
+                    jelek = (t["f"] == "=" and hitung[t["f"]] > 2) or (t["f"] in ("+", "-", "×", "÷") and hitung[t["f"]] > 1) \
+                        or (t["f"].isdigit() and int(t["f"]) >= 13)
+                if jelek:
+                    buang.append(t["id"])
+            if not buang:
+                buang = [t["id"] for t in sorted(rak, key=lambda x: (-x["p"], x["id"]))[:3] if t["f"] != "?"] or [rak[0]["id"]]
+            return {"tukar": buang}
+
+        def terakhir_salah():
+            t = s["terakhir"]
+            return bool(t and t.get("salah"))
+
+        return {"langkah_calon": langkah_calon, "tukar_saran": tukar_saran, "terakhir_salah": terakhir_salah}

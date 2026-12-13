@@ -38,7 +38,7 @@ class Tirai(Game):
     kategori = "simultan"
     min_pemain = 2
     max_pemain = 10
-    bot = False
+    bot = True
     timer = 30
     jeda_pada, jeda_hasil = ("tr_buka", "tr_super"), 6.0
     label_skor = "Nilai (ribu Rp)"
@@ -72,6 +72,71 @@ class Tirai(Game):
 """
     format_aksi = """`{"tirai": nomor}` (0 = A, 1 = B, ...), lalu `{"pilih": "tetap" | "amplop" | "kotak"}`,
 di Super Deal `{"super": 0 | 1 | 2}` atau `{"super": null}` (simpan)."""
+    format_info = """```
+{ "fase": "pilih" | "tawar" | "super", "ronde": 2, "ronde_total": 5, "jumlah": 4,
+  "tirai": [{"huruf": "A", "isi": null atau {...}, "pemilih": [...], "intip": false}, ...],
+  "daftar": [{"nama": "Motor matik", "nilai": 20000, "jenis": "besar"}, ...],   # isi ronde ini tanpa letaknya
+  "tirai_saya": 1, "tawaran": {"Ani": 2500, ...}, "skor": {"Ani": 1200, ...} }
+```
+Nilai dalam ribu rupiah."""
+    lib_docs = [
+        {"nama": "tirai_bebas", "jenis": "fungsi", "tanda": "tirai_bebas()", "ket": "Nomor tirai yang boleh dipilih sekarang."},
+        {"nama": "harapan_tirai", "jenis": "fungsi", "tanda": "harapan_tirai()",
+         "ket": "Fase tawar: perkiraan nilai tirai pilihanmu (rata-rata isi yang belum terbuka, dibagi jumlah pemilih tirai itu)."},
+        {"nama": "harapan_kotak", "jenis": "fungsi", "tanda": "harapan_kotak()", "ket": "Perkiraan nilai rata-rata kotak misteri."},
+        {"nama": "amplop", "jenis": "fungsi", "tanda": "amplop()", "ket": "Nilai amplop yang ditawarkan kepadamu (fase tawar), atau None."},
+        {"nama": "selisih_juara", "jenis": "fungsi", "tanda": "selisih_juara()", "ket": "Skor pemimpin dikurangi skormu (0 kalau kamu memimpin)."},
+    ]
+    templates = [
+        {"id": "aman", "nama": "Main Aman", "ket": "Ambil amplop kalau nilainya ≥ 80% perkiraan tirai; tidak ikut Super Deal.",
+         "kode": '''
+def aksi():
+    f = info()["fase"]
+    if f == "pilih":
+        bebas = tirai_bebas()
+        return {"tirai": bebas[(saya() + info()["ronde"]) % len(bebas)]}
+    if f == "tawar":
+        a = amplop()
+        if a is not None and a >= 0.8 * harapan_tirai():
+            return {"pilih": "amplop"}
+        return {"pilih": "tetap"}
+    return {"super": None}
+'''},
+        {"id": "hitung", "nama": "Hitung Nilai", "ket": "Pilih yang perkiraannya paling besar: tirai, amplop, atau kotak. Ikut Super Deal kalau tertinggal jauh.",
+         "kode": '''
+def aksi():
+    f = info()["fase"]
+    if f == "pilih":
+        bebas = tirai_bebas()
+        return {"tirai": bebas[(saya() * 2 + info()["ronde"]) % len(bebas)]}
+    if f == "tawar":
+        pilihan = [("tetap", harapan_tirai())]
+        if amplop() is not None:
+            pilihan.append(("amplop", amplop()))
+        if info()["kotak_aktif"]:
+            pilihan.append(("kotak", harapan_kotak()))
+        terbaik = pilihan[0]
+        for x in pilihan:
+            if x[1] > terbaik[1]:
+                terbaik = x
+        return {"pilih": terbaik[0]}
+    skor = info()["skor"][nama_saya()]
+    if selisih_juara() > skor * 0.3:
+        return {"super": (saya() + 1) % 3}
+    return {"super": None}
+'''},
+        {"id": "nekat", "nama": "Nekat", "ket": "Selalu bertahan di tirai dan selalu ikut Super Deal kalau tidak memimpin.",
+         "kode": '''
+def aksi():
+    f = info()["fase"]
+    if f == "pilih":
+        bebas = tirai_bebas()
+        return {"tirai": bebas[(saya() * 3 + info()["ronde"] * 2) % len(bebas)]}
+    if f == "tawar":
+        return {"pilih": "tetap"}
+    return {"super": saya() % 3} if selisih_juara() > 0 else {"super": None}
+'''},
+    ]
 
     # ------------------------------------------------------------ setup
     def _k(self, s) -> int:
@@ -293,3 +358,29 @@ di Super Deal `{"super": 0 | 1 | 2}` atau `{"super": null}` (simpan)."""
 
     def reveal(self, s):
         return {"riwayat": len(s["riwayat"])}
+
+    # ------------------------------------------------------------ bot
+    def bot_library(self, s, p, obs):
+        def tirai_bebas():
+            return [i for i in range(len(s["isi"])) if i != s["intip"]]
+
+        def harapan_tirai():
+            if s["fase"] != "tawar" or p not in s["pilihan"]:
+                return 0.0
+            t = s["pilihan"][p]
+            sisa = [it["nilai"] for i, it in enumerate(s["isi"]) if i != s["intip"]]
+            bagi = sum(1 for x in s["pilihan"].values() if x == t)
+            return round(sum(sisa) / len(sisa) / bagi, 1)
+
+        def harapan_kotak():
+            peluang = {"zonk": 0.45, "kecil": 0.35, "sedang": 0.15, "besar": 0.05}
+            return round(sum(pr * sum(h[2] for h in HADIAH[j]) / len(HADIAH[j]) for j, pr in peluang.items()), 1)
+
+        def amplop():
+            return s["tawaran"].get(p)
+
+        def selisih_juara():
+            return max(0, max(s["skor"]) - s["skor"][p])
+
+        return {"tirai_bebas": tirai_bebas, "harapan_tirai": harapan_tirai, "harapan_kotak": harapan_kotak,
+                "amplop": amplop, "selisih_juara": selisih_juara}

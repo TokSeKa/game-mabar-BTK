@@ -48,7 +48,7 @@ def _dumps(m: dict[str, Any]) -> str:
 
 def make_on_finish(db):
     def on_finish(room: GameRoom, result: dict[str, Any]) -> dict[str, Any] | None:
-        if db is None:
+        if db is None or result.get("koop"):     # game kerja sama tidak masuk liga/ELO
             return None
         entries, who, seen = [], {}, set()
         for i, seat in enumerate(room.seats):

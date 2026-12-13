@@ -130,6 +130,26 @@ export function Reveal({ gid, reveal, names, lastView, kode }: { gid: string; re
       </div>
     );
   }
+  if (gid === 'serigala' && reveal?.riwayat) {
+    return (
+      <div className="panel">
+        <h3>Ringkasan tiap malam</h3>
+        <ol className="hist">
+          {reveal.riwayat.map((r: any) => <li key={r.malam}>Malam {r.malam}: {r.mati.length ? `mati ${r.mati.join(', ')}` : 'tidak ada yang mati'} → menang {r.menang.length ? r.menang.join(', ') : '–'}</li>)}
+        </ol>
+      </div>
+    );
+  }
+  if (gid === 'bom' && reveal?.rak) {
+    return (
+      <div className="panel">
+        <h3>Isi semua rak ({reveal.menang ? 'berhasil' : 'meledak'}, detonator {reveal.detonator}/{reveal.batas})</h3>
+        {Object.entries(reveal.rak as Record<string, string[]>).map(([n, r]) => (
+          <p key={n} className="bm-reveal"><NameChip name={n} idx={names.indexOf(n)} />: {r.join(' · ')}</p>
+        ))}
+      </div>
+    );
+  }
   if (gid === 'tebakcoretan' && reveal?.galeri?.length) {
     return (
       <div className="panel">

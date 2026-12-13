@@ -36,12 +36,13 @@ def _compile(game, code: str | None) -> tuple[Any, dict | None]:
 
 
 def play_sync(game_id: str, cfg: dict[str, Any], names: list[str], codes: list[str | None], seed: int,
-              max_steps: int = 20000, bot_steps: int = 20_000) -> dict[str, Any]:
+              max_steps: int = 20000, bot_steps: int | None = None) -> dict[str, Any]:
     sys.setrecursionlimit(max(sys.getrecursionlimit(), 10_000))
     g = GAMES[game_id]
     cfg = g.clean_settings(cfg)
     s = g.init(cfg, names, seed)
-    limits = Limits(max_steps=min(bot_steps, g.bot_langkah))
+    # batas langkah kode bot sama dengan room langsung (Game.bot_langkah); bot_steps hanya untuk memperketat
+    limits = Limits(max_steps=g.bot_langkah if bot_steps is None else min(bot_steps, g.bot_langkah))
     bots: list[BotSeat] = []
     for c in codes:
         comp, err = _compile(g, c)

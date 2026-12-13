@@ -27,7 +27,7 @@ class DewanRahasia(Game):
     kategori = "giliran"
     min_pemain = 5
     max_pemain = 10
-    bot = False
+    bot = True
     timer = 90
     jeda_pada, jeda_hasil = ("dw_suara", "dw_kebijakan"), 3.0
     label_skor = "Menang"
@@ -51,6 +51,120 @@ wakil setelah 3 kebijakan korup.
 """
     format_aksi = """`{"wakil": kursi}`, `"ya"`/`"tidak"`, `{"buang": nomor_kartu}`, `{"veto": true}`, `"setuju"`/`"tolak"`,
 `{"sasaran": kursi}` untuk kuasa ketua, `"ok"` setelah mengintip."""
+    format_info = """```
+{ "fase": "calon" | "pilih" | "ketua_buang" | "wakil_buang" | "veto" | "kuasa", "ketua": "Ani", "wakil": "Budi",
+  "bersih": 1, "korup": 2, "gagal": 0, "kuasa": "selidik" | "tunjuk" | "penjara" | "intip" | None,
+  "peran_saya": "Warga Jujur", "kenal": {"Citra": "Bos Sindikat"}, "tangan": ["korup", "bersih", "korup"],
+  "veto_bisa": false, "riwayat": ["Ketua Ani mencalonkan Budi sebagai wakil", ...] }
+```"""
+    lib_docs = [
+        {"nama": "pihak_saya", "jenis": "fungsi", "tanda": "pihak_saya()", "ket": '"jujur", "sindikat", atau "bos".'},
+        {"nama": "ketua", "jenis": "fungsi", "tanda": "ketua()", "ket": "Nomor kursi ketua sekarang."},
+        {"nama": "wakil", "jenis": "fungsi", "tanda": "wakil()", "ket": "Nomor kursi calon/wakil sekarang, atau None."},
+        {"nama": "boleh_wakil", "jenis": "fungsi", "tanda": "boleh_wakil()", "ket": "Kursi yang boleh dicalonkan jadi wakil."},
+        {"nama": "hidup", "jenis": "fungsi", "tanda": "hidup()", "ket": "Kursi pemain yang belum dipenjara."},
+        {"nama": "kawan", "jenis": "fungsi", "tanda": "kawan()",
+         "ket": "Kursi yang kamu tahu sepihak denganmu (Sindikat: sesama Sindikat & Bos; Jujur: yang terbukti Jujur dari penyelidikanmu)."},
+        {"nama": "lawan_pasti", "jenis": "fungsi", "tanda": "lawan_pasti()", "ket": "Kursi yang kamu tahu pasti pihak lawan."},
+        {"nama": "bos", "jenis": "fungsi", "tanda": "bos()", "ket": "Kursi Bos Sindikat kalau kamu tahu, atau None."},
+        {"nama": "curiga", "jenis": "fungsi", "tanda": "curiga(kursi)",
+         "ket": "Skor curiga dari riwayat pemerintahan: +2 tiap kebijakan korup saat ia ketua/wakil, −1 tiap kebijakan bersih. "
+                "Pihak yang kamu ketahui pasti: −100 (kawan) / +100 (lawan)."},
+    ]
+    _UMUM = '''
+def sepihak(q):
+    return q == saya() or q in kawan()
+
+
+def jujur():
+    return pihak_saya() == "jujur"
+
+
+def paling(daftar, terbesar):
+    pilih = None
+    for q in daftar:
+        if pilih is None or (curiga(q) > curiga(pilih) if terbesar else curiga(q) < curiga(pilih)):
+            pilih = q
+    return pilih
+
+
+def main(ambang, licik):
+    f = info()["fase"]
+    if f == "calon":
+        calon = boleh_wakil()
+        if not jujur():
+            b = bos()
+            if b is not None and b in calon and info()["korup"] >= 3:
+                return {"wakil": b}
+            kw = [q for q in calon if q in kawan()]
+            if kw and not (licik and info()["korup"] < 2):
+                return {"wakil": kw[0]}
+        return {"wakil": paling(calon, False)}
+    if f == "pilih":
+        k, w = ketua(), wakil()
+        if not jujur():
+            if pihak_saya() == "sindikat" and w == bos() and info()["korup"] >= 3:
+                return "ya"
+            if sepihak(k) or sepihak(w):
+                return "ya"
+            return "ya" if info()["gagal"] >= 2 else "tidak" if (curiga(k) + curiga(w)) < 0 else "ya"
+        if sepihak(k) and sepihak(w):
+            return "ya"
+        if info()["gagal"] >= 2:
+            return "ya" if max(curiga(k), curiga(w)) < 100 else "tidak"
+        return "ya" if curiga(k) <= ambang and curiga(w) <= ambang else "tidak"
+    if f in ["ketua_buang", "wakil_buang"]:
+        tangan = info()["tangan"]
+        buang = "korup" if jujur() else "bersih"
+        if licik and not jujur() and info()["korup"] < 2:
+            buang = "korup"
+        if f == "wakil_buang" and info()["veto_bisa"] and jujur() and tangan.count("korup") == len(tangan):
+            return {"veto": True}
+        for i in range(len(tangan)):
+            if tangan[i] == buang:
+                return {"buang": i}
+        return {"buang": 0}
+    if f == "veto":
+        return "setuju" if jujur() and curiga(wakil()) <= ambang else "tolak"
+    kuasa = info()["kuasa"]
+    if kuasa == "intip":
+        return "ok"
+    calon = [q for q in hidup() if q != saya()]
+    if kuasa == "selidik":
+        calon = [q for q in calon if q not in kawan() and q not in lawan_pasti() and nama_q(q) not in info()["terselidik"]]
+        if not calon:
+            calon = [q for q in hidup() if q != saya() and nama_q(q) not in info()["terselidik"]]
+    if jujur():
+        if kuasa == "tunjuk":
+            return {"sasaran": paling(calon, False)}
+        return {"sasaran": paling(calon, True)}
+    if kuasa == "tunjuk":
+        kw = [q for q in calon if q in kawan()]
+        return {"sasaran": kw[0] if kw else paling(calon, False)}
+    musuh = [q for q in calon if q not in kawan()]
+    return {"sasaran": paling(musuh if musuh else calon, False)}
+
+
+def nama_q(q):
+    return pemain()[q]
+'''
+    templates = [
+        {"id": "setia", "nama": "Setia", "ket": "Main sesuai pihaknya: Jujur membuang kartu korup dan mencurigai pemerintahan yang mengesahkan korup; Sindikat sebaliknya.",
+         "kode": _UMUM + '''
+def aksi():
+    return main(1, False)
+'''},
+        {"id": "waspada", "nama": "Waspada", "ket": "Seperti Setia, tapi Jujur hanya memilih pasangan yang sama sekali belum mencurigakan.",
+         "kode": _UMUM + '''
+def aksi():
+    return main(0, False)
+'''},
+        {"id": "licik", "nama": "Licik", "ket": "Kalau jadi Sindikat, pura-pura jujur di awal (mengesahkan kebijakan bersih) supaya dipercaya.",
+         "kode": _UMUM + '''
+def aksi():
+    return main(1, True)
+'''},
+    ]
 
     # ------------------------------------------------------------ setup
     def init(self, cfg, names, seed):
@@ -130,7 +244,7 @@ wakil setelah 3 kebijakan korup.
             "sudah_pilih": [n[p] for p in s["suara"]] if s["fase"] == "pilih" else [],
             "riwayat": s["riwayat"][-30:], "kuasa_papan": [NAMA_KUASA.get(x) if x else None for x in kuasa],
             "kuasa": s["kuasa"], "boleh_wakil": [n[p] for p in self._boleh_wakil(s)] if s["fase"] == "calon" else [],
-            "pemenang": s["pemenang"], "sebab": s["sebab"], "veto_bisa": s["korup"] >= 5,
+            "pemenang": s["pemenang"], "sebab": s["sebab"], "veto_bisa": s["korup"] >= 5 and not s.get("veto_ditolak"),
             "terselidik": [n[p] for p in s["terselidik"]],
         }
         if semua:
@@ -283,6 +397,8 @@ wakil setelah 3 kebijakan korup.
         self._ketua_berikut(s)
 
     def _sahkan(self, s, kartu: str, kacau: bool, ev):
+        if not kacau and s["wakil"] is not None:
+            s.setdefault("pemerintah", []).append({"ketua": s["ketua"], "wakil": s["wakil"], "kartu": kartu})
         s["tangan"] = []
         if kartu == BERSIH:
             s["bersih"] += 1
@@ -320,6 +436,7 @@ wakil setelah 3 kebijakan korup.
             t = a["sasaran"]
             s["terselidik"].append(t)
             pihak = "Jujur" if s["peran"][t] == JUJUR else "Sindikat"
+            s.setdefault("selidik_hasil", {}).setdefault(str(k), {})[str(t)] = JUJUR if s["peran"][t] == JUJUR else SINDIKAT
             s["rahasia"][k].append(f"{n[t]} adalah pihak {pihak}")
             self._log(s, ev, "dw_kuasa", f"Ketua {n[k]} menyelidiki kesetiaan {n[t]}")
         elif jenis == "tunjuk":
@@ -353,3 +470,52 @@ wakil setelah 3 kebijakan korup.
 
     def reveal(self, s):
         return {"peran": {s["names"][p]: NAMA_PERAN[r] for p, r in enumerate(s["peran"])}}
+
+    # ------------------------------------------------------------ bot
+    def bot_library(self, s, p, obs):
+        n = len(s["names"])
+        kenal = self._kenal(s, p)
+        selidik = {int(k): v for k, v in s.get("selidik_hasil", {}).get(str(p), {}).items()}
+        saya_jujur = s["peran"][p] == JUJUR
+
+        def _q(q):
+            q = as_int(q, "kursi")
+            if not 0 <= q < n:
+                raise ActionError(f"tidak ada kursi nomor {q}")
+            return q
+
+        def pihak_saya():
+            return s["peran"][p]
+
+        def kawan():
+            if saya_jujur:
+                return sorted(q for q, v in selidik.items() if v == JUJUR)
+            return sorted(kenal)
+
+        def lawan_pasti():
+            if saya_jujur:
+                return sorted(q for q, v in selidik.items() if v == SINDIKAT)
+            if kenal:
+                return [q for q in range(n) if q != p and q not in kenal]
+            return []
+
+        def bos():
+            if s["peran"][p] == BOS:
+                return p
+            return next((q for q, r in kenal.items() if r == BOS), None)
+
+        def curiga(q):
+            q = _q(q)
+            if q in kawan() or q == p:
+                return -100
+            if q in lawan_pasti():
+                return 100
+            skor = 0
+            for g in s.get("pemerintah", []):
+                if q in (g["ketua"], g["wakil"]):
+                    skor += 2 if g["kartu"] == KORUP else -1
+            return skor
+
+        return {"pihak_saya": pihak_saya, "ketua": lambda: s["ketua"], "wakil": lambda: s["wakil"],
+                "boleh_wakil": lambda: self._boleh_wakil(s), "hidup": lambda: self._hidup(s), "kawan": kawan,
+                "lawan_pasti": lawan_pasti, "bos": bos, "curiga": curiga}

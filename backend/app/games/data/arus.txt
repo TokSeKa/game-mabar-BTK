@@ -1,0 +1,206 @@
+Sebut buah yang paling enak
+Sebut makanan untuk sarapan
+Sebut warna favorit kebanyakan orang
+Sebut hewan peliharaan terbaik
+Sebut minuman saat cuaca panas
+Sebut olahraga paling populer di Indonesia
+Sebut camilan saat nonton film
+Sebut kota untuk liburan
+Sebut barang yang selalu dibawa keluar rumah
+Sebut sayur yang paling tidak disukai anak kecil
+Sebut lauk paling enak dengan nasi putih
+Sebut hewan yang paling menakutkan
+Sebut alat musik yang paling mudah dipelajari
+Sebut aplikasi yang paling sering dibuka
+Sebut nama hari paling menyenangkan
+Sebut bulan paling sibuk dalam setahun
+Sebut tempat paling enak untuk tidur siang
+Sebut jajanan sekolah paling legendaris
+Sebut rasa es krim terbaik
+Sebut makanan khas lebaran
+Sebut benda di kamar mandi
+Sebut sesuatu yang berwarna kuning
+Sebut sesuatu yang berwarna merah
+Sebut sesuatu yang bisa terbang
+Sebut sesuatu yang dingin
+Sebut sesuatu yang panas
+Sebut sesuatu yang berbau harum
+Sebut sesuatu yang berbau tidak enak
+Sebut sesuatu yang bulat
+Sebut sesuatu yang lengket
+Sebut sesuatu yang ada di dapur
+Sebut sesuatu yang ada di tas sekolah
+Sebut sesuatu yang dijual di warung
+Sebut sesuatu yang sering hilang di rumah
+Sebut sesuatu yang membuat orang terlambat
+Sebut sesuatu yang membuat orang marah di jalan
+Sebut alasan klasik tidak mengerjakan tugas
+Sebut kegiatan saat hujan deras
+Sebut kegiatan di hari Minggu pagi
+Sebut kata yang sering diucapkan ibu
+Sebut kata yang sering diucapkan guru
+Sebut hal yang ditakuti saat kecil
+Sebut cita-cita paling umum anak kecil
+Sebut pekerjaan yang paling sibuk
+Sebut pekerjaan yang paling santai
+Sebut superhero paling terkenal
+Sebut tokoh kartun paling terkenal
+Sebut hewan di kebun binatang
+Sebut hewan di laut
+Sebut hewan di sawah
+Sebut serangga paling menyebalkan
+Sebut burung yang bisa bicara
+Sebut buah yang berduri
+Sebut buah berwarna hijau
+Sebut makanan pedas
+Sebut makanan manis
+Sebut makanan berkuah
+Sebut makanan yang digoreng
+Sebut makanan yang dibakar
+Sebut bumbu dapur paling penting
+Sebut minuman hangat
+Sebut minuman di kafe
+Sebut topping martabak terbaik
+Sebut isian roti terbaik
+Sebut makanan untuk anak kos
+Sebut makanan saat begadang
+Sebut oleh-oleh dari luar kota
+Sebut pulau di Indonesia
+Sebut gunung di Indonesia
+Sebut kota besar di Indonesia
+Sebut negara yang ingin dikunjungi
+Sebut benua
+Sebut planet
+Sebut kendaraan umum
+Sebut sesuatu di bandara
+Sebut sesuatu di pantai
+Sebut sesuatu di gunung
+Sebut sesuatu di rumah sakit
+Sebut sesuatu di sekolah
+Sebut sesuatu di kantor
+Sebut sesuatu di pasar
+Sebut sesuatu di taman
+Sebut sesuatu di kebun
+Sebut sesuatu di bioskop
+Sebut sesuatu di kolam renang
+Sebut permainan tradisional
+Sebut permainan saat istirahat sekolah
+Sebut permainan kartu
+Sebut permainan papan
+Sebut game di HP
+Sebut olahraga pakai bola
+Sebut olahraga di air
+Sebut olahraga tanpa alat
+Sebut cabang olahraga di Olimpiade
+Sebut posisi dalam sepak bola
+Sebut alat tulis
+Sebut alat dapur
+Sebut alat pertukangan
+Sebut alat elektronik di rumah
+Sebut perabot di ruang tamu
+Sebut pakaian untuk acara resmi
+Sebut pakaian saat tidur
+Sebut aksesori di kepala
+Sebut sepatu untuk olahraga
+Sebut warna rambut
+Sebut bagian tubuh yang sering sakit
+Sebut penyakit yang sering dialami
+Sebut obat yang selalu ada di rumah
+Sebut hal yang dilakukan saat bosan
+Sebut hal yang dilakukan sebelum tidur
+Sebut hal yang dilakukan setelah bangun tidur
+Sebut hal yang dibeli saat gajian
+Sebut hal yang paling mahal dalam hidup
+Sebut hal yang membuat bahagia
+Sebut hal yang membuat sedih
+Sebut hal yang membuat malu
+Sebut hal yang ditunggu-tunggu
+Sebut hal yang dilakukan saat liburan
+Sebut hadiah ulang tahun terbaik
+Sebut kue ulang tahun favorit
+Sebut lagu yang dinyanyikan saat ulang tahun dalam satu kata
+Sebut hari libur nasional
+Sebut tradisi saat tahun baru
+Sebut makanan saat buka puasa
+Sebut menu makan siang di kantin
+Sebut sesuatu yang dibawa saat kemah
+Sebut sesuatu yang dibawa ke pantai
+Sebut sesuatu yang dibawa saat mudik
+Sebut barang yang dipinjam tapi jarang dikembalikan
+Sebut barang yang paling sering rusak
+Sebut barang yang selalu ada di dompet
+Sebut isi kulkas
+Sebut isi lemari pakaian
+Sebut isi kotak P3K
+Sebut huruf vokal
+Sebut angka keberuntungan
+Sebut angka sial
+Sebut bentuk bangun datar
+Sebut mata pelajaran favorit
+Sebut mata pelajaran paling sulit
+Sebut nama hewan untuk julukan teman
+Sebut julukan untuk orang yang suka tidur
+Sebut sifat sahabat yang baik
+Sebut sifat yang menyebalkan
+Sebut warna langit saat senja
+Sebut cuaca favorit
+Sebut musim di Indonesia
+Sebut bencana alam
+Sebut suara yang menakutkan di malam hari
+Sebut hewan yang aktif di malam hari
+Sebut tempat angker
+Sebut makhluk halus
+Sebut film horor dalam satu kata, sebut jenis hantunya
+Sebut genre film favorit
+Sebut genre musik
+Sebut alat musik tradisional
+Sebut tarian daerah
+Sebut pakaian adat
+Sebut rumah adat
+Sebut senjata tradisional
+Sebut makanan khas Jawa
+Sebut makanan khas Sumatra
+Sebut makanan khas Sulawesi
+Sebut makanan khas Bali
+Sebut sambal favorit
+Sebut kerupuk favorit
+Sebut gorengan favorit
+Sebut cara memasak telur
+Sebut jenis nasi
+Sebut jenis mi
+Sebut jenis roti
+Sebut jenis kue tradisional
+Sebut jenis ikan untuk dimakan
+Sebut jenis daging
+Sebut jenis kopi
+Sebut jenis teh
+Sebut jenis bunga
+Sebut jenis pohon
+Sebut tanaman di pot
+Sebut sesuatu yang tumbuh di bawah tanah
+Sebut sesuatu yang bisa dimakan mentah
+Sebut sesuatu yang tidak boleh dimakan anjing
+Sebut sesuatu yang dipakai saat hujan
+Sebut sesuatu yang dipakai saat panas
+Sebut kegiatan yang membuat berkeringat
+Sebut kegiatan yang membuat ngantuk
+Sebut kegiatan di akhir pekan
+Sebut tempat nongkrong
+Sebut tempat kencan pertama
+Sebut tempat paling ramai
+Sebut tempat paling sepi
+Sebut profesi di film
+Sebut alat transportasi masa depan
+Sebut kekuatan super yang paling diinginkan
+Sebut hewan yang paling lucu
+Sebut hewan yang paling pintar
+Sebut hewan yang paling malas
+Sebut hewan yang paling cepat
+Sebut hewan yang paling besar
+Sebut sesuatu yang lebih baik di malam hari
+Sebut sesuatu yang lebih baik saat dingin
+Sebut kata pertama yang terlintas saat mendengar "pantai"
+Sebut kata pertama yang terlintas saat mendengar "sekolah"
+Sebut kata pertama yang terlintas saat mendengar "Senin"
+Sebut kata pertama yang terlintas saat mendengar "gajian"
+Sebut kata pertama yang terlintas saat mendengar "Discord"

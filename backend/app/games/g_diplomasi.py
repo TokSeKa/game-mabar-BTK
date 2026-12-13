@@ -78,7 +78,7 @@ class DiplomasiNusantara(Game):
     kategori = "simultan"
     min_pemain = 2
     max_pemain = 7
-    bot = False
+    bot = True
     timer = 180
     jeda_pada, jeda_hasil = ("dp_hasil",), 5.0
     label_skor = "Pusat logistik"
@@ -105,6 +105,48 @@ baru di pusat asal yang kosong, atau bubarkan unit.
 """
     format_aksi = """`{"perintah": [{"u": "SBY", "o": "gerak", "ke": "LJW"}, {"u": "TRW", "o": "dukung", "a": "DMK", "ke": "MTR"}]}`,
 penyesuaian: `{"bangun": [["SBY", "F"]]}` atau `{"bubar": ["TRW"]}` (di API: A = pasukan, F = kapal)."""
+    format_info = """```
+{ "fase": "perintah" | "bangun", "tahun": 2, "musim": "Musim Barat",
+  "unit": {"SBY": {"p": "Ani", "t": "F", "kerajaan": "Majapahit"}, ...},   # A = pasukan, F = kapal
+  "milik": {"SBY": "Ani", "BAL": None, ...},                               # pemilik pusat logistik
+  "unit_saya": ["SBY", "TRW"], "bangun_di": ["SBY"], "sesuai": {"Ani": 1},  # +n boleh bangun, −n harus bubar
+  "prov": {"SBY": {"nama": "Surabaya", "jenis": "pantai", "pusat": true}, ...} }
+```"""
+    lib_docs = [
+        {"nama": "tujuan", "jenis": "fungsi", "tanda": "tujuan(prov)", "ket": "Wilayah yang bisa dicapai unit di `prov` dalam satu gerak."},
+        {"nama": "jarak_pusat", "jenis": "fungsi", "tanda": "jarak_pusat(prov, sasaran)",
+         "ket": 'Langkah terdekat unit di `prov` ke pusat logistik: sasaran "netral", "lawan", atau "bukan_milik" (netral + lawan).'},
+        {"nama": "perintah_saran", "jenis": "fungsi", "tanda": "perintah_saran(gaya)",
+         "ket": 'Daftar perintah lengkap untuk semua unitmu. gaya: "ekspansi" (rebut pusat terdekat), "bertahan" (jaga pusat sendiri, '
+                'rebut yang netral), "serang" (kejar pusat pemain terkuat). Unit yang bergerak ke sasaran yang sama saling mendukung.'},
+        {"nama": "bangun_saran", "jenis": "fungsi", "tanda": "bangun_saran()", "ket": 'Aksi penyesuaian yang disarankan: {"bangun": [...]} atau {"bubar": [...]}.'},
+        {"nama": "ancaman", "jenis": "fungsi", "tanda": "ancaman(prov)", "ket": "Banyaknya unit lawan yang bisa masuk ke `prov` musim ini."},
+    ]
+    templates = [
+        {"id": "ekspansi", "nama": "Ekspansi", "ket": "Kirim tiap unit ke pusat logistik terdekat yang belum dimiliki (netral atau lawan).",
+         "kode": '''
+def aksi():
+    if info()["fase"] == "bangun":
+        return bangun_saran()
+    return {"perintah": perintah_saran("ekspansi")}
+'''},
+        {"id": "bertahan", "nama": "Bertahan", "ket": "Jaga pusat sendiri yang terancam, rebut pusat netral, tidak menyerang lawan duluan.",
+         "kode": '''
+def aksi():
+    if info()["fase"] == "bangun":
+        return bangun_saran()
+    return {"perintah": perintah_saran("bertahan")}
+'''},
+        {"id": "serang", "nama": "Penyerang", "ket": "Kejar pusat logistik milik pemain terkuat (selain dirinya), dengan dukungan antarunit.",
+         "kode": '''
+def aksi():
+    if info()["fase"] == "bangun":
+        return bangun_saran()
+    if info()["tahun"] == 1 and info()["musim"] == "Musim Barat":
+        return {"perintah": perintah_saran("ekspansi")}
+    return {"perintah": perintah_saran("serang")}
+'''},
+    ]
 
     # ------------------------------------------------------------ setup
     def init(self, cfg, names, seed):
@@ -397,3 +439,128 @@ penyesuaian: `{"bangun": [["SBY", "F"]]}` atau `{"bubar": ["TRW"]}` (di API: A =
         s["selesai"], s["fase"] = True, "selesai"
         s["riwayat"].append("Game selesai: " + ", ".join(s["names"][p] for p in s["pemenang"]) + f" ({sebab})")
         ev.append({"jenis": "dp_akhir", "pemenang": [s["names"][p] for p in s["pemenang"]], "sebab": sebab})
+
+    # ------------------------------------------------------------ bot
+    def _jarak(self, tipe: str, dari: str, sasaran: set[str]) -> tuple[int | None, str | None]:
+        """BFS: (jarak, langkah pertama) ke wilayah mana pun di `sasaran`."""
+        if dari in sasaran:
+            return 0, None
+        from collections import deque
+        lihat = {dari}
+        q = deque()
+        for b in sorted(PROV):
+            if bisa_gerak(tipe, dari, b):
+                lihat.add(b)
+                q.append((b, 1, b))
+        while q:
+            x, d, awal = q.popleft()
+            if x in sasaran:
+                return d, awal
+            for b in sorted(PROV):
+                if b not in lihat and bisa_gerak(tipe, x, b):
+                    lihat.add(b)
+                    q.append((b, d + 1, awal))
+        return None, None
+
+    def _sasaran(self, s, p, jenis: str) -> set[str]:
+        out = set()
+        for k, x in s["milik"].items():
+            if jenis in ("netral", "bukan_milik") and x is None:
+                out.add(k)
+            if jenis in ("lawan", "bukan_milik") and x is not None and x != p:
+                out.add(k)
+        return out
+
+    def _ancaman(self, s, p, prov: str) -> int:
+        return sum(1 for k, u in s["unit"].items() if u["p"] != p and bisa_gerak(u["t"], k, prov))
+
+    def perintah_saran(self, s, p, gaya: str) -> list[dict[str, Any]]:
+        milik_saya = self._unit_milik(s, p)
+        if gaya == "serang":
+            lawan = [q for q in range(len(s["names"])) if q != p]
+            kuat = max(lawan, key=lambda q: (self._jumlah_pusat(s, q), -q)) if lawan else None
+            sasaran = {k for k, x in s["milik"].items() if x == kuat} | self._sasaran(s, p, "netral")
+        elif gaya == "bertahan":
+            sasaran = self._sasaran(s, p, "netral") or self._sasaran(s, p, "lawan")
+        else:
+            sasaran = self._sasaran(s, p, "bukan_milik")
+        rencana: dict[str, str | None] = {}
+        dipakai: dict[str, str] = {}
+        for u in milik_saya:
+            t = s["unit"][u]["t"]
+            if gaya == "bertahan" and s["milik"].get(u) == p and self._ancaman(s, p, u) > 0:
+                rencana[u] = None
+                continue
+            # langsung ke pusat sasaran yang bersebelahan
+            dekat = [b for b in sorted(PROV) if b in sasaran and bisa_gerak(t, u, b)]
+            ke = None
+            if dekat:
+                ke = min(dekat, key=lambda b: (b in dipakai, self._ancaman(s, p, b), b))
+            else:
+                _, ke = self._jarak(t, u, sasaran)
+            if ke is not None and s["unit"].get(ke, {}).get("p") == p and ke not in rencana:
+                ke = None                                         # jangan menabrak unit sendiri yang diam
+            rencana[u] = ke
+            if ke:
+                dipakai.setdefault(ke, u)
+        perintah = []
+        for u in milik_saya:
+            ke = rencana[u]
+            if ke is None:
+                perintah.append({"u": u, "o": "tahan"})
+            elif dipakai.get(ke) != u:
+                # unit kedua ke sasaran yang sama: dukung unit pertama kalau bisa, kalau tidak tahan
+                utama = dipakai[ke]
+                if bisa_gerak(s["unit"][u]["t"], u, ke):
+                    perintah.append({"u": u, "o": "dukung", "a": utama, "ke": ke})
+                else:
+                    perintah.append({"u": u, "o": "tahan"})
+            else:
+                perintah.append({"u": u, "o": "gerak", "ke": ke})
+        return perintah
+
+    def bot_library(self, s, p, obs):
+        def _prov(x):
+            x = str(x)
+            if x not in PROV:
+                raise ActionError(f"wilayah {x} tidak dikenal")
+            return x
+
+        def tujuan(prov):
+            prov = _prov(prov)
+            u = s["unit"].get(prov)
+            if u is None:
+                return []
+            return [b for b in sorted(PROV) if bisa_gerak(u["t"], prov, b)]
+
+        def jarak_pusat(prov, sasaran="bukan_milik"):
+            prov = _prov(prov)
+            if sasaran not in ("netral", "lawan", "bukan_milik"):
+                raise ActionError('sasaran: "netral", "lawan", atau "bukan_milik"')
+            u = s["unit"].get(prov)
+            return self._jarak(u["t"] if u else "A", prov, self._sasaran(s, p, sasaran))[0]
+
+        def perintah_saran(gaya="ekspansi"):
+            if gaya not in ("ekspansi", "bertahan", "serang"):
+                raise ActionError('gaya: "ekspansi", "bertahan", atau "serang"')
+            return self.perintah_saran(s, p, gaya)
+
+        def bangun_saran():
+            d = s["sesuai"].get(p, 0)
+            if d > 0:
+                kosong = [k for k, x in s["asal"].items() if x == p and s["milik"][k] == p and k not in s["unit"]]
+                out = []
+                for i, k in enumerate(sorted(kosong)[:d]):
+                    out.append([k, "F" if PROV[k]["jenis"] == "pantai" and i % 2 == 1 else "A"])
+                return {"bangun": out}
+            if d < 0:
+                unit = self._unit_milik(s, p)
+                jauh = sorted(unit, key=lambda u: -(self._jarak(s["unit"][u]["t"], u, self._sasaran(s, p, "bukan_milik"))[0] or 99))
+                return {"bubar": sorted(jauh[:-d])}
+            return {"bangun": []}
+
+        def ancaman(prov):
+            return self._ancaman(s, p, _prov(prov))
+
+        return {"tujuan": tujuan, "jarak_pusat": jarak_pusat, "perintah_saran": perintah_saran, "bangun_saran": bangun_saran,
+                "ancaman": ancaman}

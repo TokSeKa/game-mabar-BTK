@@ -119,7 +119,7 @@ function TeksField({ st, val, disabled, onChange, uploadFoto }: {
   return (
     <div className={`field set-field wide ${val !== st.default ? 'changed' : ''}`}>
       <span>{st.label}</span>
-      <textarea className="input set-teks" rows={4} value={val} disabled={disabled} spellCheck={false}
+      <textarea className="input set-teks" rows={4} value={val} disabled={disabled} spellCheck={false} aria-label={st.label}
         onChange={(e) => onChange(e.target.value)} />
       {st.foto && uploadFoto && !disabled && (
         <label className="btn small set-foto">

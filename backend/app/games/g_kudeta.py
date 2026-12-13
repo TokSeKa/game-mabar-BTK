@@ -28,7 +28,7 @@ class Kudeta(Game):
     kategori = "giliran"
     min_pemain = 2
     max_pemain = 6
-    bot = False
+    bot = True
     timer = 30
     jeda_pada, jeda_hasil = ("kd_keluar",), 2.5
     label_skor = "Peringkat"
@@ -54,6 +54,123 @@ batal (koin bunuh dikembalikan).
 """
     format_aksi = """Giliranmu: `{"aksi": "pajak"}` / `{"aksi": "bunuh", "target": kursi}` ... Saat menanggapi: `"lewat"`,
 `"tantang"`, `{"blok": "Permaisuri"}`. Kehilangan kartu: `{"buang": nomor_kartu}`. Tukar: `{"simpan": [nomor, ...]}`."""
+
+    format_info = """```
+{ "fase": "aksi" | "respon" | "respon_blok" | "buang" | "tukar", "giliran": "Ani",
+  "pemain": [{"nama": "Ani", "koin": 3, "hidup": true, "kartu": [null, "Duta"], "buka": [false, true]}, ...],
+  "kartu_saya": [{"r": "Bendahara", "buka": false}, {"r": "Duta", "buka": true}],
+  "aksi": {"pemain": "Budi", "jenis": "bunuh", "klaim": "Pembunuh", "target": "Ani"} atau None,
+  "blok": {"pemain": "Ani", "klaim": "Permaisuri"} atau None,
+  "pilihan_tukar": ["Duta", "Pembunuh", "Panglima"], "simpan_berapa": 1 }     # hanya saat kamu menukar
+```"""
+    lib_docs = [
+        {"nama": "punya", "jenis": "fungsi", "tanda": "punya(peran)", "ket": "True kalau kamu memegang peran itu (kartu tertutup)."},
+        {"nama": "peluang_punya", "jenis": "fungsi", "tanda": "peluang_punya(kursi, peran)",
+         "ket": "Perkiraan peluang (0–1) pemain itu memegang peran tersebut, dihitung dari kartu yang belum kamu lihat."},
+        {"nama": "aksi_sekarang", "jenis": "fungsi", "tanda": "aksi_sekarang()",
+         "ket": 'Aksi yang sedang berjalan dengan nomor kursi: {"jenis", "pelaku", "target", "klaim", "blok_oleh", "blok_klaim"} atau None.'},
+        {"nama": "lawan_hidup", "jenis": "fungsi", "tanda": "lawan_hidup()", "ket": "Nomor kursi lawan yang masih bermain."},
+        {"nama": "koin", "jenis": "fungsi", "tanda": "koin(kursi)", "ket": "Koin pemain itu (tanpa argumen = koinmu)."},
+        {"nama": "kartu_hidup", "jenis": "fungsi", "tanda": "kartu_hidup(kursi)", "ket": "Banyaknya kartu tertutup pemain itu (tanpa argumen = milikmu)."},
+    ]
+    _UMUM = '''
+NILAI = {"Pembunuh": 5, "Bendahara": 4, "Permaisuri": 3, "Panglima": 2, "Duta": 1}
+
+
+def target_terkuat():
+    terbaik, nilai = None, -1
+    for q in lawan_hidup():
+        n = kartu_hidup(q) * 10 + koin(q)
+        if n > nilai:
+            terbaik, nilai = q, n
+    return terbaik
+
+
+def buang_termurah():
+    kartu = info()["kartu_saya"]
+    pilih, nilai = None, 99
+    for i in range(len(kartu)):
+        if not kartu[i]["buka"] and NILAI[kartu[i]["r"]] < nilai:
+            pilih, nilai = i, NILAI[kartu[i]["r"]]
+    return {"buang": pilih}
+
+
+def simpan_terbaik():
+    pil = info()["pilihan_tukar"]
+    urut = sorted(range(len(pil)), key=lambda i: -NILAI[pil[i]])
+    return {"simpan": urut[:info()["simpan_berapa"]]}
+
+
+def aksi_giliran(bohong):
+    t = target_terkuat()
+    if koin() >= 7:
+        return {"aksi": "kudeta", "target": t}
+    if (punya("Pembunuh") or bohong) and koin() >= 3 and t is not None:
+        return {"aksi": "bunuh", "target": t}
+    if punya("Bendahara") or bohong:
+        return {"aksi": "pajak"}
+    kaya = None
+    for q in lawan_hidup():
+        if koin(q) >= 2 and (kaya is None or koin(q) > koin(kaya)):
+            kaya = q
+    if punya("Panglima") and kaya is not None:
+        return {"aksi": "rampas", "target": kaya}
+    if punya("Duta"):
+        return {"aksi": "tukar"}
+    return {"aksi": "pendapatan"}
+
+
+def tanggap(ambang_tantang, bohong_blok):
+    a = aksi_sekarang()
+    f = info()["fase"]
+    if f == "respon_blok":
+        if a["pelaku"] == saya() and peluang_punya(a["blok_oleh"], a["blok_klaim"]) < ambang_tantang:
+            return "tantang"
+        return "lewat"
+    sasaran_saya = a["target"] == saya()
+    if a["jenis"] == "bunuh" and sasaran_saya:
+        if punya("Permaisuri") or (bohong_blok and kartu_hidup() == 1):
+            return {"blok": "Permaisuri"}
+    if a["jenis"] == "rampas" and sasaran_saya:
+        if punya("Panglima"):
+            return {"blok": "Panglima"}
+        if punya("Duta"):
+            return {"blok": "Duta"}
+    if a["jenis"] == "bantuan" and punya("Bendahara"):
+        return {"blok": "Bendahara"}
+    if a["klaim"] is not None and (sasaran_saya or a["jenis"] == "pajak"):
+        if peluang_punya(a["pelaku"], a["klaim"]) < ambang_tantang:
+            return "tantang"
+    return "lewat"
+
+
+def main(bohong, ambang_tantang, bohong_blok):
+    f = info()["fase"]
+    if f == "aksi":
+        return aksi_giliran(bohong)
+    if f == "buang":
+        return buang_termurah()
+    if f == "tukar":
+        return simpan_terbaik()
+    return tanggap(ambang_tantang, bohong_blok)
+'''
+    templates = [
+        {"id": "jujur", "nama": "Jujur", "ket": "Hanya memakai peran yang benar-benar dipegang; menantang kalau peluang lawan jujur < 25%.",
+         "kode": _UMUM + '''
+def aksi():
+    return main(False, 0.25, False)
+'''},
+        {"id": "bohong", "nama": "Pembohong", "ket": "Mengaku Bendahara/Pembunuh walau tidak punya, dan memblok bunuh dengan Permaisuri palsu saat tinggal satu kartu.",
+         "kode": _UMUM + '''
+def aksi():
+    return main(True, 0.12, True)
+'''},
+        {"id": "tantang", "nama": "Penantang", "ket": "Jujur saat beraksi, tapi rajin menantang (peluang lawan jujur < 50%).",
+         "kode": _UMUM + '''
+def aksi():
+    return main(False, 0.5, False)
+'''},
+    ]
 
     # ------------------------------------------------------------ setup
     def init(self, cfg, names, seed):
@@ -406,3 +523,51 @@ batal (koin bunuh dikembalikan).
     def reveal(self, s):
         n = s["names"]
         return {"kartu": {n[p]: [k["r"] for k in s["kartu"][p]] for p in range(len(n))}}
+
+    # ------------------------------------------------------------ bot
+    def bot_library(self, s, p, obs):
+        from math import comb
+        n = len(s["names"])
+
+        def _kursi(q, nama="kursi"):
+            q = as_int(q, nama)
+            if not 0 <= q < n:
+                raise ActionError(f"tidak ada kursi nomor {q}")
+            return q
+
+        def punya(peran):
+            return self._punya(s, p, str(peran)) is not None
+
+        def peluang_punya(q, peran):
+            q, peran = _kursi(q), str(peran)
+            if peran not in PERAN:
+                raise ActionError("peran tidak dikenal")
+            if q == p:
+                return 1.0 if punya(peran) else 0.0
+            terlihat = sum(1 for x in range(n) for k in s["kartu"][x] if k["buka"] and k["r"] == peran)
+            terlihat += sum(1 for k in s["kartu"][p] if not k["buka"] and k["r"] == peran)
+            c = max(0, 3 - terlihat)
+            h = sum(1 for k in s["kartu"][q] if not k["buka"])
+            u = len(s["dek"]) + sum(1 for x in range(n) if x != p for k in s["kartu"][x] if not k["buka"])
+            if h == 0 or c == 0 or u <= 0:
+                return 0.0
+            return round(1 - comb(u - c, h) / comb(u, h), 3) if u - c >= h else 1.0
+
+        def aksi_sekarang():
+            a, b = s["aksi"], s["blok"]
+            if a is None:
+                return None
+            return {"jenis": a["jenis"], "pelaku": a["pemain"], "target": a.get("target"), "klaim": AKSI[a["jenis"]]["klaim"],
+                    "blok_oleh": b["pemain"] if b else None, "blok_klaim": b["klaim"] if b else None}
+
+        def lawan_hidup():
+            return [q for q in self._pemain_hidup(s) if q != p]
+
+        def koin(q=None):
+            return s["koin"][p if q is None else _kursi(q)]
+
+        def kartu_hidup(q=None):
+            return sum(1 for k in s["kartu"][p if q is None else _kursi(q)] if not k["buka"])
+
+        return {"punya": punya, "peluang_punya": peluang_punya, "aksi_sekarang": aksi_sekarang, "lawan_hidup": lawan_hidup,
+                "koin": koin, "kartu_hidup": kartu_hidup}
